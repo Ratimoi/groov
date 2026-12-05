@@ -3,7 +3,7 @@ import type { AuthUser } from "./auth";
 
 export const ticketInclude = {
   evento: {
-    select: { id: true, titulo: true, imagemUrl: true, comecaEm: true, terminaEm: true, nomeLocal: true, cidade: true },
+    select: { id: true, titulo: true, imagemUrl: true, comecaEm: true, terminaEm: true, endereco: { select: { nome: true, cidade: true } } },
   },
   lote: { select: { id: true, nome: true } },
   dono: { select: { id: true, nome: true, username: true } },

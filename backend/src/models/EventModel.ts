@@ -1,4 +1,4 @@
-import { Evento, PrismaClient } from "@prisma/client";
+import { Endereco, Evento, PrismaClient } from "@prisma/client";
 import prisma from "../config/prisma";
 import type { EventCreateData, EventUpdateData } from "../utils/eventInput";
 import type { PaginationParams } from "../utils/pagination";
@@ -12,11 +12,20 @@ export class EventModel {
     this.prismaClient = prismaClient;
   }
 
-  async findById(id: string): Promise<Evento | null> {
+  async findById(id: string): Promise<EventoCompleto | null> {
     return this.prismaClient.evento.findUnique({
       where: { id },
       include: eventoInclude,
     });
+  }
+
+  // Endereço do evento; null se o evento não existir.
+  async findEndereco(eventoId: string): Promise<Endereco | null> {
+    const evento = await this.prismaClient.evento.findUnique({
+      where: { id: eventoId },
+      select: { endereco: true },
+    });
+    return evento?.endereco ?? null;
   }
 
   async create(data: EventCreateData, criadoPorId: string): Promise<Evento> {
