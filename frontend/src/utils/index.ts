@@ -1,5 +1,6 @@
 export type { CategoriaType } from "./CategoriaType";
 export type { CompraGrupoType } from "./CompraGrupoType";
+export type { EnderecoType } from "./EnderecoType";
 export type { EventoType } from "./EventoType";
 export type { GrupoType } from "./GrupoType";
 export type { IngressoType } from "./IngressoType";
