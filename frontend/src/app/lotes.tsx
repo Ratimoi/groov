@@ -6,8 +6,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useCarrinho } from "@/contexts/CarrinhoContext";
 import { CabecalhoGroov } from "../components/CabecalhoGroov";
 import { CardLote, CardPacoteGrupo } from "../components/CardLote";
-import { ALTURA_NAVBAR, MARGEM_INFERIOR_NAVBAR } from "../components/NavBar";
-import { useEspacoNavBar } from "../hooks/useEspacoNavBar";
+import { useEspacoInferior } from "../hooks/useEspacoNavBar";
 import { useLotesEvento } from "../hooks/useLotesEvento";
 import { aceitaGrupo, calcularPedido, formatarDesconto, formatarReais } from "../utils/lote";
 
@@ -15,7 +14,7 @@ export default function Lotes() {
   const { eventoId } = useLocalSearchParams<{ eventoId: string }>();
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const espacoNavBar = useEspacoNavBar();
+  const espacoInferior = useEspacoInferior();
     const { carrinho, gruposPorLote } = useCarrinho();
   const { lotes, tituloEvento, carregando, erro, tentarDeNovo } = useLotesEvento(eventoId);
 
@@ -39,7 +38,7 @@ export default function Lotes() {
 
       <ScrollView
         className="flex-1"
-        contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 24, paddingBottom: espacoNavBar + 72 }}
+        contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 24, paddingBottom: espacoInferior + 72 }}
         showsVerticalScrollIndicator={false}
       >
         <View className="mb-stack-lg">
@@ -125,7 +124,7 @@ export default function Lotes() {
       <View
         className="absolute right-0 w-full px-margin-mobile flex-row justify-end z-50"
         pointerEvents="box-none"
-        style={{ bottom: insets.bottom + MARGEM_INFERIOR_NAVBAR + ALTURA_NAVBAR + 12 }}
+        style={{ bottom: insets.bottom + 12 }}
       >
         <TouchableOpacity
           activeOpacity={0.8}

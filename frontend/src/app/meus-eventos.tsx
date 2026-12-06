@@ -4,7 +4,7 @@ import { MaterialIcons } from "@expo/vector-icons";
 import { useFocusEffect, useRouter } from "expo-router";
 import { useUser } from "@/contexts/UserContext";
 import { CabecalhoGroov } from "../components/CabecalhoGroov";
-import { useEspacoNavBar } from "../hooks/useEspacoNavBar";
+import { useEspacoInferior } from "../hooks/useEspacoNavBar";
 import { api } from "../utils/api";
 import { ROTULO_FUNCAO, type EventoDaEquipeApi } from "../utils/equipe";
 import { formatarDataHora } from "../utils/evento";
@@ -12,7 +12,7 @@ import { formatarDataHora } from "../utils/evento";
 // Eventos em que a pessoa tem função (dono, produtor ou porteiro). É daqui que se lê QR e se vê o painel.
 export default function MeusEventos() {
   const router = useRouter();
-  const espacoNavBar = useEspacoNavBar();
+  const espacoInferior = useEspacoInferior();
   const { token } = useUser();
   const [eventos, setEventos] = useState<EventoDaEquipeApi[]>([]);
   const [carregando, setCarregando] = useState(true);
@@ -42,7 +42,7 @@ export default function MeusEventos() {
     <View className="flex-1 bg-background">
       <CabecalhoGroov esquerda={{ icone: "arrow-back", onPress: voltar, rotulo: "Voltar" }} />
       <ScrollView
-        contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 24, paddingBottom: espacoNavBar, gap: 12 }}
+        contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 24, paddingBottom: espacoInferior, gap: 12 }}
         showsVerticalScrollIndicator={false}
       >
         <Text className="font-headline-md text-headline-md text-on-surface">Meus eventos</Text>

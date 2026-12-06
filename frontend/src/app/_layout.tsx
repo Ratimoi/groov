@@ -12,8 +12,7 @@ import {
   JetBrainsMono_500Medium,
   JetBrainsMono_600SemiBold,
 } from "@expo-google-fonts/jetbrains-mono";
-import { Tabs } from "expo-router";
-import { NavBar } from "../components/NavBar";
+import { Stack } from "expo-router";
 import { CarrinhoProvider } from "@/contexts/CarrinhoContext";
 import { UserProvider, useUser } from "@/contexts/UserContext";
 import { TelaCpf } from "../components/TelaCpf";
@@ -27,7 +26,7 @@ cssInterop(LinearGradient, { className: "style" });
 
 const queryClient = new QueryClient();
 
-// Sem login o app mostra só a tela de acesso; com login, as abas.
+// Sem login o app mostra só a tela de acesso; com login, a pilha com as abas na base.
 function Conteudo() {
   const { user, carregandoSessao } = useUser();
 
@@ -35,30 +34,13 @@ function Conteudo() {
   if (!user) return <TelaEntrar />;
   if (user.temCpf === false) return <TelaCpf />;
 
+  // As abas ficam na base da pilha; as demais telas entram por cima (com gesto/botão
+  // de voltar nativos) e são desmontadas ao voltar.
   return (
-    <Tabs screenOptions={{ headerShown: false }} tabBar={() => <NavBar />}>
-      <Tabs.Screen name="index" />
-      <Tabs.Screen name="busca" />
-      <Tabs.Screen name="mapa" />
-      <Tabs.Screen name="grupos" />
-      <Tabs.Screen name="perfil" />
-      <Tabs.Screen name="detalhes" />
-      <Tabs.Screen name="lotes" />
-      <Tabs.Screen name="pagamento" />
-      <Tabs.Screen name="criar-grupo" />
-      <Tabs.Screen name="pagamento-confirmado" />
-      <Tabs.Screen name="ingresso" />
-      <Tabs.Screen name="escanear" />
-      <Tabs.Screen name="meus-eventos" />
-      <Tabs.Screen name="criar-evento" />
-      <Tabs.Screen name="editar-evento" />
-      <Tabs.Screen name="lotes-evento" />
-      <Tabs.Screen name="evento-painel" />
-      <Tabs.Screen name="equipe-evento" />
-      <Tabs.Screen name="meus-dados" />
-      <Tabs.Screen name="entrar-grupo" />
-      <Tabs.Screen name="editar-grupo" />
-    </Tabs>
+    <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: "#131313" } }}>
+      <Stack.Screen name="(tabs)" />
+      <Stack.Screen name="escanear" options={{ presentation: "fullScreenModal" }} />
+    </Stack>
   );
 }
 

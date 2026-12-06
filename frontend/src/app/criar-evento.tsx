@@ -5,7 +5,7 @@ import { useUser } from "@/contexts/UserContext";
 import { CabecalhoGroov } from "../components/CabecalhoGroov";
 import { CampoTexto as Campo } from "../components/CampoTexto";
 import { SeletorCategoria } from "../components/SeletorCategoria";
-import { useEspacoNavBar } from "../hooks/useEspacoNavBar";
+import { useEspacoInferior } from "../hooks/useEspacoNavBar";
 import { api, ApiError } from "../utils/api";
 import { lerDataHora, lerPreco, mascararData, mascararHora } from "../utils/dataHora";
 
@@ -17,7 +17,7 @@ const Secao = ({ titulo }: { titulo: string }) => (
 // porque sem lote não há o que vender.
 export default function CriarEvento() {
   const router = useRouter();
-  const espacoNavBar = useEspacoNavBar();
+  const espacoInferior = useEspacoInferior();
   const { token } = useUser();
   const [titulo, setTitulo] = useState("");
   const [cidade, setCidade] = useState("");
@@ -105,7 +105,7 @@ export default function CriarEvento() {
       <CabecalhoGroov esquerda={{ icone: "arrow-back", onPress: voltar, rotulo: "Voltar" }} />
       <ScrollView
         keyboardShouldPersistTaps="handled"
-        contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 24, paddingBottom: espacoNavBar, gap: 16 }}
+        contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 24, paddingBottom: espacoInferior, gap: 16 }}
         showsVerticalScrollIndicator={false}
       >
         <View className="gap-1">

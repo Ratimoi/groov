@@ -18,15 +18,15 @@ import { LinearGradient } from "expo-linear-gradient";
 import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import { useCarrinho } from "@/contexts/CarrinhoContext";
 import { useUser } from "@/contexts/UserContext";
-import { CabecalhoGroov } from "../components/CabecalhoGroov";
-import { BarraSegmentada } from "../components/BarraSegmentada";
-import { MenuOpcoes, type OpcaoMenu } from "../components/MenuOpcoes";
-import { useEspacoNavBar } from "../hooks/useEspacoNavBar";
-import { useContagem } from "../hooks/useContagem";
-import { formatarDataHora, formatarRestante } from "../utils/evento";
-import { api, ApiError } from "../utils/api";
-import { compartilharConvite } from "../utils/convite";
-import type { CompraGrupoApi as CompraGrupo, ParticipanteApi as Participante, PessoaApi as Pessoa } from "../utils/compras";
+import { CabecalhoGroov } from "../../components/CabecalhoGroov";
+import { BarraSegmentada } from "../../components/BarraSegmentada";
+import { MenuOpcoes, type OpcaoMenu } from "../../components/MenuOpcoes";
+import { useEspacoNavBar } from "../../hooks/useEspacoNavBar";
+import { useContagem } from "../../hooks/useContagem";
+import { formatarDataHora, formatarRestante } from "../../utils/evento";
+import { api, ApiError } from "../../utils/api";
+import { compartilharConvite } from "../../utils/convite";
+import type { CompraGrupoApi as CompraGrupo, ParticipanteApi as Participante, PessoaApi as Pessoa } from "../../utils/compras";
 
 type Grupo = {
   id: string;
@@ -542,7 +542,7 @@ export default function Grupos() {
             <Text className="font-body-md text-body-md text-on-surface-variant text-center">
               Nenhum pedido em grupo ainda. Escolha um evento e compre com seu grupo.
             </Text>
-            <TouchableOpacity onPress={() => router.push("/")} className="bg-primary-container rounded-xl px-6 py-3">
+            <TouchableOpacity onPress={() => router.navigate("/")} className="bg-primary-container rounded-xl px-6 py-3">
               <Text className="font-label-caps text-label-caps text-white uppercase">Escolher evento</Text>
             </TouchableOpacity>
           </View>
@@ -556,7 +556,7 @@ export default function Grupos() {
                 grupo={grupo}
                 opcoes={opcoesDoGrupo(grupo)}
                 onAbrir={() => abrirGrupo(grupo)}
-                onEscolherEvento={() => router.push("/")}
+                onEscolherEvento={() => router.navigate("/")}
                 onConvidar={() => convidar(grupo)}
               />
             ))}
@@ -573,7 +573,7 @@ export default function Grupos() {
                 nomeGrupo={nomeDoGrupo(compra.grupoId)}
                 onPagar={pagarCota}
                 pagando={pagandoId === compra.id}
-                onVerIngresso={() => router.push("/perfil")}
+                onVerIngresso={() => router.navigate("/perfil")}
               />
             ))}
           </View>

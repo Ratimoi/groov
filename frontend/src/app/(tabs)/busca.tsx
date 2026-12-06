@@ -2,11 +2,11 @@ import { useEffect, useMemo, useState } from "react";
 import { ActivityIndicator, FlatList, ScrollView, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { MaterialIcons } from "@expo/vector-icons";
-import { useEspacoNavBar } from "../hooks/useEspacoNavBar";
-import { CardEventoBusca } from "../components/CardEventoBusca";
-import type { EventoType } from "../utils/index";
-import { api } from "../utils/api";
-import { menorPreco } from "../utils/evento";
+import { useEspacoNavBar } from "../../hooks/useEspacoNavBar";
+import { CardEventoBusca } from "../../components/CardEventoBusca";
+import type { EventoType } from "../../utils/index";
+import { api } from "../../utils/api";
+import { menorPreco } from "../../utils/evento";
 
 const TODOS = "Todos";
 const GRATUITOS = "Gratuitos";

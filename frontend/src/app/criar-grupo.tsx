@@ -6,7 +6,7 @@ import { useCarrinho } from "@/contexts/CarrinhoContext";
 import { useUser } from "@/contexts/UserContext";
 import { CabecalhoGroov } from "../components/CabecalhoGroov";
 import { useBuscaUsuarios } from "../hooks/useBuscaUsuarios";
-import { useEspacoNavBar } from "../hooks/useEspacoNavBar";
+import { useEspacoInferior } from "../hooks/useEspacoNavBar";
 import { api, ApiError } from "../utils/api";
 import { compartilharConvite } from "../utils/convite";
 
@@ -22,7 +22,7 @@ export default function CriarGrupo() {
   const { token } = useUser();
   const { escolherGrupo } = useCarrinho();
   const vindoDaCompra = !!loteId && !!eventoId;
-  const espacoNavBar = useEspacoNavBar();
+  const espacoInferior = useEspacoInferior();
   const maxConvidados = tamanho && Number(tamanho) > 1 ? Number(tamanho) - 1 : MAX_CONVIDADOS_PADRAO;
 
   const [nome, setNome] = useState("");
@@ -46,7 +46,7 @@ export default function CriarGrupo() {
     ),
   );
 
-  const voltarParaLotes = () => router.replace({ pathname: "/lotes", params: { eventoId } });
+  const voltarParaLotes = () => router.dismissTo({ pathname: "/lotes", params: { eventoId } });
   const voltar = () =>
     vindoDaCompra ? voltarParaLotes() : router.canGoBack() ? router.back() : router.replace("/grupos");
   const idsSelecionados = new Set(selecionados.map((pessoa) => pessoa.id));
@@ -81,7 +81,7 @@ export default function CriarGrupo() {
       // cancelar a folha, o grupo continua criado e ele segue para a lista.
       if (compartilhar) await compartilharConvite(grupo.id, nome.trim(), token).catch(() => undefined);
       if (!vindoDaCompra) {
-        router.replace("/grupos");
+        router.dismissTo("/grupos");
         return;
       }
       if (completo && loteId) escolherGrupo(loteId, { id: grupo.id, nome: nome.trim() });
@@ -91,7 +91,7 @@ export default function CriarGrupo() {
       // deixar o usuário criar um segundo grupo igual.
       if (grupoId) {
         if (vindoDaCompra) voltarParaLotes();
-        else router.replace("/grupos");
+        else router.dismissTo("/grupos");
         return;
       }
       setErro(error instanceof ApiError ? error.message : "Não foi possível criar o grupo.");
@@ -104,7 +104,7 @@ export default function CriarGrupo() {
       <CabecalhoGroov esquerda={{ icone: "arrow-back", onPress: voltar, rotulo: "Voltar" }} />
       <ScrollView
         keyboardShouldPersistTaps="handled"
-        contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 24, paddingBottom: espacoNavBar }}
+        contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 24, paddingBottom: espacoInferior }}
         showsVerticalScrollIndicator={false}
       >
         <Text className="font-headline-lg-mobile text-headline-lg-mobile text-on-surface">Criar Grupo</Text>

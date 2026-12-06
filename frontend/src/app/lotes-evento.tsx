@@ -5,7 +5,7 @@ import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import { useUser } from "@/contexts/UserContext";
 import { CabecalhoGroov } from "../components/CabecalhoGroov";
 import { CampoTexto as Campo } from "../components/CampoTexto";
-import { useEspacoNavBar } from "../hooks/useEspacoNavBar";
+import { useEspacoInferior } from "../hooks/useEspacoNavBar";
 import { api, ApiError } from "../utils/api";
 import { lerPreco } from "../utils/dataHora";
 import { formatarPreco } from "../utils/evento";
@@ -51,7 +51,7 @@ const doLote = (lote: LoteApi): Formulario => ({
 // Lotes de UM evento: dono e produtor criam, editam e apagam (a API confere a função de quem chama).
 export default function LotesEvento() {
   const router = useRouter();
-  const espacoNavBar = useEspacoNavBar();
+  const espacoInferior = useEspacoInferior();
   const { token } = useUser();
   const { eventoId, titulo } = useLocalSearchParams<{ eventoId?: string; titulo?: string }>();
   const [lotes, setLotes] = useState<LoteApi[]>([]);
@@ -145,7 +145,7 @@ export default function LotesEvento() {
       <CabecalhoGroov esquerda={{ icone: "arrow-back", onPress: form ? () => setForm(null) : voltar, rotulo: "Voltar" }} />
       <ScrollView
         keyboardShouldPersistTaps="handled"
-        contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 24, paddingBottom: espacoNavBar, gap: 16 }}
+        contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 24, paddingBottom: espacoInferior, gap: 16 }}
         showsVerticalScrollIndicator={false}
       >
         <View className="gap-1">
