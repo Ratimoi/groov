@@ -110,6 +110,30 @@ describe("/eventos", () => {
     expect(prismaMock.evento.findUnique).toHaveBeenCalledWith({ where: { id: "e1" }, include: eventoInclude, });
   });
 
+  it("GET /:id inclui o endereço do evento", () => {
+    expect(eventoInclude.endereco).toBe(true);
+  });
+
+  it("GET /:id/endereco devolve só o endereço do evento", async () => {
+    const endereco = { id: "end1", nome: "Theatro Sete de Abril", cidade: "Pelotas", latitude: -31.77, longitude: -52.34 };
+    prismaMock.evento.findUnique.mockResolvedValue({ endereco });
+
+    const res = await request(app).get("/eventos/e1/endereco");
+
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual(endereco);
+    expect(prismaMock.evento.findUnique).toHaveBeenCalledWith({ where: { id: "e1" }, select: { endereco: true } });
+  });
+
+  it("GET /:id/endereco de evento inexistente responde 404", async () => {
+    prismaMock.evento.findUnique.mockResolvedValue(null);
+
+    const res = await request(app).get("/eventos/nada/endereco");
+
+    expect(res.status).toBe(404);
+    expect(res.body).toEqual({ message: "Event not found" });
+  });
+
   it("GET /:id inexistente responde 404 com mensagem de evento", async () => {
     prismaMock.evento.findUnique.mockResolvedValue(null);
 

@@ -13,12 +13,12 @@ const { default: app } = await import("../src/app");
 const salvo = {
   id: "e1",
   titulo: "Show",
-  cidade: "Recife",
+  enderecoId: "end-recife",
   comecaEm: new Date("2026-12-01T22:00:00.000Z"),
   terminaEm: new Date("2026-12-02T02:00:00.000Z"),
   criadoPorId: "p1",
 };
-const valido = { titulo: "Festival", cidade: "Olinda", comecaEm: "2026-12-10T20:00:00Z" };
+const valido = { titulo: "Festival", enderecoId: "end-olinda", comecaEm: "2026-12-10T20:00:00Z" };
 
 const dono = () => logadoComo("p1");
 const produtor = () => logadoComo("p2");
@@ -48,7 +48,7 @@ describe("/eventos (escrita)", () => {
       expect(prismaMock.evento.create).toHaveBeenCalledWith({
         data: {
           titulo: "Festival",
-          cidade: "Olinda",
+          enderecoId: "end-olinda",
           comecaEm: new Date("2026-12-10T20:00:00Z"),
           criadoPorId: "p1",
           equipe: { create: { usuarioId: "p1", funcao: "DONO" } },
@@ -91,7 +91,6 @@ describe("/eventos (escrita)", () => {
           ...valido,
           titulo: "  Festival  ",
           descricao: "Noite de música",
-          nomeLocal: "Praça",
           imagemUrl: "https://exemplo.com/capa.png",
           terminaEm: "2026-12-11T02:00:00Z",
           categoriaId: "cat1",
@@ -101,7 +100,6 @@ describe("/eventos (escrita)", () => {
       expect(prismaMock.evento.create.mock.calls[0][0].data).toMatchObject({
         titulo: "Festival",
         descricao: "Noite de música",
-        nomeLocal: "Praça",
         imagemUrl: "https://exemplo.com/capa.png",
         terminaEm: new Date("2026-12-11T02:00:00Z"),
         categoriaId: "cat1",
@@ -113,7 +111,8 @@ describe("/eventos (escrita)", () => {
       ["titulo vazio", { titulo: "   " }, "titulo é obrigatório"],
       ["titulo que não é texto", { titulo: 42 }, "titulo é obrigatório"],
       ["titulo longo demais", { titulo: "x".repeat(201) }, "titulo deve ter no máximo 200 caracteres"],
-      ["cidade ausente", { cidade: undefined }, "cidade é obrigatório"],
+      ["enderecoId ausente", { enderecoId: undefined }, "enderecoId é obrigatório"],
+      ["enderecoId vazio", { enderecoId: "  " }, "enderecoId é obrigatório"],
       ["comecaEm ausente", { comecaEm: undefined }, "comecaEm é obrigatório"],
       ["comecaEm em formato livre", { comecaEm: "amanhã" }, `comecaEm ${FORMATO_DATA}`],
       ["comecaEm numérico", { comecaEm: 1790000000000 }, `comecaEm ${FORMATO_DATA}`],
@@ -150,6 +149,29 @@ describe("/eventos (escrita)", () => {
       expect(res.status).toBe(201);
     });
 
+    it("cidade e nomeLocal (campos antigos, hoje no endereço) são ignorados", async () => {
+      await request(app)
+        .post("/eventos")
+        .set(dono())
+        .send({ ...valido, cidade: "Olinda", nomeLocal: "Praça" });
+
+      const { data } = prismaMock.evento.create.mock.calls[0][0];
+      expect(data).not.toHaveProperty("cidade");
+      expect(data).not.toHaveProperty("nomeLocal");
+    });
+
+    it("endereço inexistente responde 400 (P2003)", async () => {
+      prismaMock.evento.create.mockRejectedValue(prismaError("P2003", { constraint: "fk" }));
+
+      const res = await request(app)
+        .post("/eventos")
+        .set(dono())
+        .send({ ...valido, enderecoId: "nada" });
+
+      expect(res.status).toBe(400);
+      expect(res.body.message).toBe("Referência a registro inexistente");
+    });
+
     it("categoria inexistente responde 400 (P2003)", async () => {
       prismaMock.evento.create.mockRejectedValue(prismaError("P2003", { constraint: "fk" }));
 
@@ -177,7 +199,7 @@ describe("/eventos (escrita)", () => {
     });
 
     it("o produtor do evento também edita", async () => {
-      const res = await request(app).put("/eventos/e1").set(produtor()).send({ cidade: "Caruaru" });
+      const res = await request(app).put("/eventos/e1").set(produtor()).send({ enderecoId: "end-caruaru" });
 
       expect(res.status).toBe(200);
     });
@@ -241,14 +263,13 @@ describe("/eventos (escrita)", () => {
       const res = await request(app)
         .put("/eventos/e1")
         .set(dono())
-        .send({ descricao: null, imagemUrl: null, terminaEm: null, nomeLocal: null, categoriaId: null });
+        .send({ descricao: null, imagemUrl: null, terminaEm: null, categoriaId: null });
 
       expect(res.status).toBe(200);
       expect(prismaMock.evento.update.mock.calls[0][0].data).toEqual({
         descricao: null,
         imagemUrl: null,
         terminaEm: null,
-        nomeLocal: null,
         categoriaId: null,
       });
     });
@@ -256,7 +277,7 @@ describe("/eventos (escrita)", () => {
     it.each([
       ["titulo vazio", { titulo: "" }, "titulo é obrigatório"],
       ["titulo null", { titulo: null }, "titulo é obrigatório"],
-      ["cidade null", { cidade: null }, "cidade é obrigatório"],
+      ["enderecoId null", { enderecoId: null }, "enderecoId é obrigatório"],
       ["comecaEm null", { comecaEm: null }, `comecaEm ${FORMATO_DATA}`],
       ["imagemUrl inválida", { imagemUrl: "javascript:alert(1)" }, "imagemUrl deve ser uma URL http ou https válida"],
     ])("%s responde 400", async (_nome, corpo, mensagem) => {

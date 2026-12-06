@@ -20,6 +20,7 @@ router.get("/", eventController.findAll);
 // Antes de "/:id", senão "meus" seria lido como um id de evento.
 router.get("/meus", authenticate, teamController.mine);
 router.get("/:id", eventController.findById);
+router.get("/:id/endereco", eventController.findEndereco);
 router.get("/:eventoId/lotes", lotController.findByEvent);
 router.get("/:id/avaliacoes", ratingController.summary);
 router.post("/:id/avaliacoes", authenticate, ratingController.rate);

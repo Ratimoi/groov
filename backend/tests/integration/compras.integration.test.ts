@@ -17,6 +17,8 @@ describe.skipIf(!url)("fluxo de compra com Postgres real", () => {
   const SENHA = "senha-de-integracao-1";
   let prisma: PrismaClient;
   let app: App;
+  // Todo evento precisa de um endereço; os testes usam um só.
+  let enderecoId: string;
 
   // CPF válido e único por usuário: 9 dígitos aleatórios (nunca todos iguais) + os 2 verificadores.
   const usados = new Set<string>();
@@ -49,7 +51,7 @@ describe.skipIf(!url)("fluxo de compra com Postgres real", () => {
 
   async function criarEventoComLote(lote: Record<string, unknown>) {
     const evento = await prisma.evento.create({
-      data: { titulo: `Evento ${run}`, cidade: "Porto Alegre", comecaEm: new Date(Date.now() + 7 * 86_400_000) },
+      data: { titulo: `Evento ${run}`, enderecoId, comecaEm: new Date(Date.now() + 7 * 86_400_000) },
     });
     const criado = await prisma.lote.create({ data: { eventoId: evento.id, nome: "Pista", ...lote } as never });
     return { evento, lote: criado };
@@ -76,6 +78,10 @@ describe.skipIf(!url)("fluxo de compra com Postgres real", () => {
     process.env.DATABASE_URL = url;
     prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString: url }) });
     app = (await import("../../src/app")).default;
+    const endereco = await prisma.endereco.create({
+      data: { nome: `Local ${run}`, cidade: "Porto Alegre", latitude: -30.0346, longitude: -51.2177 },
+    });
+    enderecoId = endereco.id;
   });
 
   afterAll(async () => {
@@ -271,8 +277,8 @@ describe.skipIf(!url)("fluxo de compra com Postgres real", () => {
   describe("avaliações", () => {
     it("só quem foi ao evento avalia, uma nota por pessoa, e a média do organizador soma os eventos dele", async () => {
       const [adm, org, a, b] = [await criarUsuario("sol"), await criarUsuario("tito"), await criarUsuario("uma"), await criarUsuario("vera")];
-      const evento1 = await prisma.evento.create({ data: { titulo: `Av1 ${run}`, cidade: "Recife", comecaEm: new Date(Date.now() + 86_400_000), criadoPorId: org.id } });
-      const evento2 = await prisma.evento.create({ data: { titulo: `Av2 ${run}`, cidade: "Recife", comecaEm: new Date(Date.now() + 86_400_000), criadoPorId: org.id } });
+      const evento1 = await prisma.evento.create({ data: { titulo: `Av1 ${run}`, enderecoId, comecaEm: new Date(Date.now() + 86_400_000), criadoPorId: org.id } });
+      const evento2 = await prisma.evento.create({ data: { titulo: `Av2 ${run}`, enderecoId, comecaEm: new Date(Date.now() + 86_400_000), criadoPorId: org.id } });
       await colocarNaEquipe(evento1.id, adm);
       await colocarNaEquipe(evento2.id, adm);
       const lote1 = await prisma.lote.create({ data: { eventoId: evento1.id, nome: "Pista", preco: "10.00", quantidade: 5 } });

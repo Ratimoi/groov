@@ -39,6 +39,7 @@ function Conteudo() {
     <Tabs screenOptions={{ headerShown: false }} tabBar={() => <NavBar />}>
       <Tabs.Screen name="index" />
       <Tabs.Screen name="busca" />
+      <Tabs.Screen name="mapa" />
       <Tabs.Screen name="grupos" />
       <Tabs.Screen name="perfil" />
       <Tabs.Screen name="detalhes" />

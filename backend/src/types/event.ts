@@ -1,4 +1,4 @@
-import { Evento, Prisma } from "@prisma/client";
+import { Endereco, Evento, Prisma } from "@prisma/client";
 import type { AuthUser } from "./auth";
 import type { Paginated, PaginationQuery } from "../utils/pagination";
 
@@ -8,6 +8,7 @@ const usuarioPublico = { select: { id: true, nome: true, username: true, avatarU
 
 export const eventoInclude = {
   categoria: true,
+  endereco: true,
   lotes: { orderBy: { preco: "asc" } },
   atracoes: usuarioPublico,
   criadoPor: usuarioPublico,
@@ -17,7 +18,8 @@ export type EventoCompleto = Prisma.EventoGetPayload<{ include: typeof eventoInc
 
 export interface EventServiceContract {
   findAll(query: PaginationQuery): Promise<Paginated<EventoCompleto>>;
-  findById(id: string): Promise<Evento | null>;
+  findById(id: string): Promise<EventoCompleto | null>;
+  findEndereco(eventoId: string): Promise<Endereco | null>;
   create(body: unknown, actor: AuthUser): Promise<Evento>;
   update(id: string, body: unknown, actor: AuthUser): Promise<Evento | null>;
   delete(id: string, actor: AuthUser): Promise<boolean>;

@@ -31,6 +31,7 @@ export const prismaMock = {
   evento: delegate(),
   membroEvento: delegate(),
   categoria: delegate(),
+  endereco: delegate(),
   $queryRaw: vi.fn(),
   $transaction: vi.fn(),
 };

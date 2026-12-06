@@ -13,9 +13,8 @@ const GRATUITOS = "Gratuitos";
 
 type Ordem = "data" | "preco";
 
-// Busca sem diferenciar acentos e maiúsculas ("musica" acha "Música").
 const normalizar = (texto: string) => texto.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
-
+  
 export default function Busca() {
   const espacoNavBar = useEspacoNavBar();
   const [eventos, setEventos] = useState<EventoType[]>([]);
