@@ -263,7 +263,7 @@ describe("/grupos/compras", () => {
 
       const { include } = prismaMock.compraGrupo.findMany.mock.calls[0][0];
       expect(Object.keys(include.lote.select.evento.select).sort()).toEqual([
-        "categoria", "comecaEm", "id", "imagemUrl", "nomeLocal", "titulo",
+        "categoria", "comecaEm", "endereco", "id", "imagemUrl", "titulo",
       ]);
       expect(include.participantes.include.usuario.select).toEqual({
         id: true, nome: true, username: true, avatarUrl: true,

@@ -29,6 +29,8 @@ const MARGEM = 20;
 // Vários eventos podem acontecer no mesmo endereço: um pin por endereço.
 type Local = { endereco: EnderecoType; eventos: EventoType[] };
 
+type AcaoStatus = "recarregarMapa" | "recarregarEventos" | "localizacao";
+
 type MensagemMapa = { tipo: "pronto" } | { tipo: "erro" } | { tipo: "mapa" } | { tipo: "pin"; id: string };
 
 function textoPreco(eventos: EventoType[]): { rotulo: string; gratuito: boolean } {
@@ -42,7 +44,9 @@ function textoPreco(eventos: EventoType[]): { rotulo: string; gratuito: boolean 
 export default function TelaMapa() {
   const insets = useSafeAreaInsets();
   const espacoNavBar = useEspacoNavBar();
-  const webRef = useRef<WebView>(null);
+  // WebView<object>: o react-native-webview 14 declara WebView<P = undefined>, e WebViewProps & undefined
+  // vira `never` no TypeScript (o JSX recusaria todas as props).
+  const webRef = useRef<WebView<object>>(null);
   const jaCentralizouRef = useRef(false);
 
   const [mapaPronto, setMapaPronto] = useState(false);
@@ -258,14 +262,23 @@ export default function TelaMapa() {
     }
   };
 
+  // Botão da faixa de status. Guarda só o tipo da ação: uma função que lê webRef dentro de um valor
+  // usado na renderização faz o React Compiler acusar "acesso a ref durante o render".
+  const executarAcaoStatus = (tipo: AcaoStatus) => {
+    if (tipo === "recarregarMapa") webRef.current?.reload();
+    else if (tipo === "recarregarEventos") tentarEventosDeNovo();
+    else tentarDeNovo();
+  };
+
   // Uma faixa de status por vez, da mais importante para a menos.
-  let status: { texto: string; acao?: { rotulo: string; onPress: () => void } } | null = null;
-  if (erroMapa) status = { texto: "Sem conexão para carregar o mapa.", acao: { rotulo: "Recarregar", onPress: () => webRef.current?.reload() } };
-  else if (erro) status = { texto: "Não foi possível carregar os eventos.", acao: { rotulo: "Tentar de novo", onPress: tentarEventosDeNovo } };
+  let status: { texto: string; acao?: { rotulo: string; tipo: AcaoStatus } } | null = null;
+  if (erroMapa) status = { texto: "Sem conexão para carregar o mapa.", acao: { rotulo: "Recarregar", tipo: "recarregarMapa" } };
+  else if (erro) status = { texto: "Não foi possível carregar os eventos.", acao: { rotulo: "Tentar de novo", tipo: "recarregarEventos" } };
   else if (aviso) status = { texto: aviso };
-  else if (situacao === "negada") status = { texto: "Permita a localização para ver o que está perto de você.", acao: { rotulo: "Permitir", onPress: tentarDeNovo } };
-  else if (situacao === "indisponivel") status = { texto: "Não conseguimos sua localização. O GPS está ligado?", acao: { rotulo: "Tentar", onPress: tentarDeNovo } };
+  else if (situacao === "negada") status = { texto: "Permita a localização para ver o que está perto de você.", acao: { rotulo: "Permitir", tipo: "localizacao" } };
+  else if (situacao === "indisponivel") status = { texto: "Não conseguimos sua localização. O GPS está ligado?", acao: { rotulo: "Tentar", tipo: "localizacao" } };
   else if (!carregando && eventos.length > 0 && locais.length === 0 && !busca.trim()) status = { texto: "Nenhum evento com endereço nesta categoria." };
+  const acaoStatus = status?.acao?.tipo;
 
   const distancia = evento?.endereco && posicao
     ? `${formatarDistancia(distanciaKm(posicao, { lat: evento.endereco.latitude, lng: evento.endereco.longitude }))} de você`
@@ -275,7 +288,7 @@ export default function TelaMapa() {
 
   return (
     <View className="flex-1 bg-background">
-      <WebView
+      <WebView<object>
         ref={webRef}
         // O OpenStreetMap recusa tiles pedidos sem origem; o baseUrl dá uma origem à página.
         source={{ html, baseUrl: "https://groov.app/" }}
@@ -349,7 +362,7 @@ export default function TelaMapa() {
               <>
                 <Text className="flex-1 font-body-sm text-body-sm text-zinc-300">{status.texto}</Text>
                 {status.acao && (
-                  <TouchableOpacity onPress={status.acao.onPress} hitSlop={8}>
+                  <TouchableOpacity onPress={() => acaoStatus && executarAcaoStatus(acaoStatus)} hitSlop={8}>
                     <Text className="font-label-caps text-label-caps uppercase text-secondary-container">{status.acao.rotulo}</Text>
                   </TouchableOpacity>
                 )}
