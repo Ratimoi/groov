@@ -22,6 +22,18 @@ export function formatarDataHora(comecaEm?: Date | string | null): string {
   return format(new Date(comecaEm), "dd MMM • HH:mm", { locale: ptBR });
 }
 
+const DIAS_SEMANA = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
+
+// "Sex, 27 Out • 19h" (ou "19h30"), para os cards da busca.
+export function formatarDataCurta(comecaEm?: Date | string | null): string {
+  if (!comecaEm) return "";
+  const data = new Date(comecaEm);
+  const mes = format(data, "MMM", { locale: ptBR });
+  const dia = `${DIAS_SEMANA[data.getDay()]}, ${format(data, "dd")} ${mes.charAt(0).toUpperCase()}${mes.slice(1)}`;
+  const hora = data.getMinutes() === 0 ? format(data, "H'h'") : format(data, "H'h'mm");
+  return `${dia} • ${hora}`;
+}
+
 export function formatarIntervalo(comecaEm?: Date | string | null, terminaEm?: Date | string | null): string {
   if (!comecaEm) return "";
   const inicio = format(new Date(comecaEm), "dd MMM • HH:mm", { locale: ptBR });
