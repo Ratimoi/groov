@@ -18,7 +18,7 @@ const groupPurchaseInclude = {
           titulo: true,
           imagemUrl: true,
           comecaEm: true,
-          nomeLocal: true,
+          endereco: { select: { nome: true, cidade: true } },
           categoria: { select: { nome: true } },
         },
       },

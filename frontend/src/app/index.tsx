@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { router } from "expo-router";
 import { ActivityIndicator, ScrollView, Text, TouchableOpacity, View } from "react-native";
 import { useEspacoNavBar } from "../hooks/useEspacoNavBar";
 import { CabecalhoGroov } from "../components/CabecalhoGroov";
@@ -58,7 +59,7 @@ export default function HomeScreen() {
   return (
     <View className="flex-1 bg-background">
       <CabecalhoGroov
-        esquerda={{ icone: "location-on", rotulo: "Localização" }}
+        esquerda={{ icone: "location-on", rotulo: "Ver eventos no mapa", onPress: () => router.push("/mapa") }}
         direita={{ icone: "notifications-none", rotulo: "Notificações" }}
       />
       <ScrollView

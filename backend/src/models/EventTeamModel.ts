@@ -9,7 +9,7 @@ export type MembroEquipe = {
 
 export type EventoDaEquipe = {
   funcao: FuncaoEvento;
-  evento: { id: string; titulo: string; imagemUrl: string | null; comecaEm: Date; terminaEm: Date | null; cidade: string };
+  evento: { id: string; titulo: string; imagemUrl: string | null; comecaEm: Date; terminaEm: Date | null; endereco: { nome: string; cidade: string } };
 };
 
 export class EventTeamModel {
@@ -44,7 +44,7 @@ export class EventTeamModel {
       where: { usuarioId },
       select: {
         funcao: true,
-        evento: { select: { id: true, titulo: true, imagemUrl: true, comecaEm: true, terminaEm: true, cidade: true } },
+        evento: { select: { id: true, titulo: true, imagemUrl: true, comecaEm: true, terminaEm: true, endereco: { select: { nome: true, cidade: true } } } },
       },
       orderBy: { evento: { comecaEm: "asc" } },
     });

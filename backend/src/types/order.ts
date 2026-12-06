@@ -4,7 +4,7 @@ import type { AuthUser } from "./auth";
 export const orderInclude = {
   ingressos: { select: { id: true, codigoQr: true, status: true, emitidoEm: true } },
   evento: {
-    select: { id: true, titulo: true, imagemUrl: true, comecaEm: true, terminaEm: true, nomeLocal: true, cidade: true },
+    select: { id: true, titulo: true, imagemUrl: true, comecaEm: true, terminaEm: true, endereco: { select: { nome: true, cidade: true } } },
   },
   lote: { select: { id: true, nome: true } },
 } satisfies Prisma.PedidoInclude;

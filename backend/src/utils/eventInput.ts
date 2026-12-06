@@ -6,16 +6,15 @@ export type EventData = {
   imagemUrl: string | null;
   comecaEm: Date;
   terminaEm: Date | null;
-  nomeLocal: string | null;
-  cidade: string;
+  enderecoId: string;
   categoriaId: string | null;
   tags: string[];
 };
 
-export type EventCreateData = Partial<EventData> & Pick<EventData, "titulo" | "comecaEm" | "cidade">;
+export type EventCreateData = Partial<EventData> & Pick<EventData, "titulo" | "comecaEm" | "enderecoId">;
 export type EventUpdateData = Partial<EventData>;
 
-const MAX_LENGTH = { titulo: 200, descricao: 5000, nomeLocal: 200, cidade: 100, imagemUrl: 2000, categoriaId: 100 };
+const MAX_LENGTH = { titulo: 200, descricao: 5000, enderecoId: 100, imagemUrl: 2000, categoriaId: 100 };
 
 function requiredText(value: unknown, name: keyof typeof MAX_LENGTH): string {
   if (typeof value !== "string" || value.trim() === "") fail(`${name} é obrigatório`);
@@ -77,9 +76,8 @@ function tagList(value: unknown): string[] {
 function parseFields(body: Record<string, unknown>): EventUpdateData {
   const data: EventUpdateData = {};
   if (body.titulo !== undefined) data.titulo = requiredText(body.titulo, "titulo");
-  if (body.cidade !== undefined) data.cidade = requiredText(body.cidade, "cidade");
+  if (body.enderecoId !== undefined) data.enderecoId = requiredText(body.enderecoId, "enderecoId");
   if (body.descricao !== undefined) data.descricao = optionalText(body.descricao, "descricao");
-  if (body.nomeLocal !== undefined) data.nomeLocal = optionalText(body.nomeLocal, "nomeLocal");
   if (body.categoriaId !== undefined) data.categoriaId = optionalText(body.categoriaId, "categoriaId");
   if (body.imagemUrl !== undefined) data.imagemUrl = imageUrl(body.imagemUrl);
   if (body.tags !== undefined) data.tags = tagList(body.tags);
@@ -96,7 +94,7 @@ export function assertEndAfterStart(comecaEm: Date, terminaEm: Date | null | und
 
 export function parseEventCreate(body: unknown): EventCreateData {
   const input = asObject(body);
-  for (const required of ["titulo", "comecaEm", "cidade"]) {
+  for (const required of ["titulo", "comecaEm", "enderecoId"]) {
     if (input[required] === undefined) fail(`${required} é obrigatório`);
   }
   const data = parseFields(input) as EventCreateData;

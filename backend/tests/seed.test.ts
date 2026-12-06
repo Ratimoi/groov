@@ -33,6 +33,17 @@ describe("seed de demonstração", () => {
     expect(emAndamento.map((evento) => evento.id)).toEqual(["evt-festa-01"]);
   });
 
+  it("todo evento aponta para um endereço do seed, com coordenadas para o mapa", () => {
+    const enderecos = dados(prismaMock.endereco) as { id: string; latitude: number; longitude: number }[];
+    const ids = new Set(enderecos.map((endereco) => endereco.id));
+    for (const endereco of enderecos) {
+      expect(Number.isFinite(endereco.latitude) && Number.isFinite(endereco.longitude)).toBe(true);
+    }
+    for (const evento of dados(prismaMock.evento) as { id: string; enderecoId: string }[]) {
+      expect(ids.has(evento.enderecoId)).toBe(true);
+    }
+  });
+
   it("todo evento tem o criador como DONO e a equipe de demonstração (produtor e porteiro)", () => {
     const eventos = dados(prismaMock.evento) as { id: string; criadoPorId: string }[];
     const equipe = dados(prismaMock.membroEvento) as { eventoId: string; usuarioId: string; funcao: string }[];

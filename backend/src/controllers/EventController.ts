@@ -65,4 +65,16 @@ export class EventController {
     }
   };
 
+  findEndereco = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const endereco = await this.eventService.findEndereco(req.params.id);
+      if (!endereco) {
+        res.status(404).json({ message: "Event not found" });
+        return;
+      }
+      res.status(200).json(endereco);
+    } catch (error) {
+      next(error);
+    }
+  };
 }
