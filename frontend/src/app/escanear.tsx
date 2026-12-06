@@ -70,7 +70,7 @@ export default function Escanear() {
     </View>
   );
 
-  if (!eventoId) return aviso("Escolha um evento em Meus Eventos para ler os ingressos dele.", { rotulo: "Meus eventos", onPress: () => router.replace("/meus-eventos") });
+  if (!eventoId) return aviso("Escolha um evento em Meus Eventos para ler os ingressos dele.", { rotulo: "Meus eventos", onPress: () => router.dismissTo("/meus-eventos") });
   if (!Camera) return aviso("Esta versão do app não tem leitor de QR code. Instale a versão mais recente do Groov.");
   if (!permissao) return <View className="flex-1 bg-background" />;
   if (!permissao.granted) {

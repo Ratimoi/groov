@@ -5,7 +5,7 @@ import { useUser } from "@/contexts/UserContext";
 import { CabecalhoGroov } from "../components/CabecalhoGroov";
 import { CampoTexto as Campo } from "../components/CampoTexto";
 import { SeletorCategoria } from "../components/SeletorCategoria";
-import { useEspacoNavBar } from "../hooks/useEspacoNavBar";
+import { useEspacoInferior } from "../hooks/useEspacoNavBar";
 import { api, ApiError } from "../utils/api";
 import { camposDeDataHora, lerDataHora, mascararData, mascararHora } from "../utils/dataHora";
 import type { FuncaoEvento } from "../utils/equipe";
@@ -30,7 +30,7 @@ const Secao = ({ titulo }: { titulo: string }) => (
 // Edição do evento: dono e produtor editam; só o dono apaga (a API confere a função de quem chama).
 export default function EditarEvento() {
   const router = useRouter();
-  const espacoNavBar = useEspacoNavBar();
+  const espacoInferior = useEspacoInferior();
   const { token } = useUser();
   const { eventoId, funcao } = useLocalSearchParams<{ eventoId?: string; funcao?: FuncaoEvento }>();
   const [carregando, setCarregando] = useState(true);
@@ -130,7 +130,7 @@ export default function EditarEvento() {
         onPress: async () => {
           try {
             await api(`/eventos/${eventoId}`, { token, method: "DELETE" });
-            router.replace("/meus-eventos");
+            router.dismissTo("/meus-eventos");
           } catch (error) {
             Alert.alert("Não foi possível apagar", error instanceof ApiError ? error.message : "Tente de novo.");
           }
@@ -143,7 +143,7 @@ export default function EditarEvento() {
       <CabecalhoGroov esquerda={{ icone: "arrow-back", onPress: voltar, rotulo: "Voltar" }} />
       <ScrollView
         keyboardShouldPersistTaps="handled"
-        contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 24, paddingBottom: espacoNavBar, gap: 16 }}
+        contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 24, paddingBottom: espacoInferior, gap: 16 }}
         showsVerticalScrollIndicator={false}
       >
         <Text className="font-headline-lg-mobile text-headline-lg-mobile text-on-surface">Editar evento</Text>

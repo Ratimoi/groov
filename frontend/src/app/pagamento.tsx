@@ -6,8 +6,7 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useCarrinho } from "@/contexts/CarrinhoContext";
 import { useUser } from "@/contexts/UserContext";
-import { ALTURA_NAVBAR, MARGEM_INFERIOR_NAVBAR } from "../components/NavBar";
-import { useEspacoNavBar } from "../hooks/useEspacoNavBar";
+import { useEspacoInferior } from "../hooks/useEspacoNavBar";
 import { useLotesEvento } from "../hooks/useLotesEvento";
 import { api, ApiError } from "../utils/api";
 import type { CompraGrupoApi, PedidoApi } from "../utils/compras";
@@ -75,7 +74,7 @@ export default function Pagamento() {
   const { eventoId } = useLocalSearchParams<{ eventoId: string }>();
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const espacoNavBar = useEspacoNavBar();
+  const espacoInferior = useEspacoInferior();
   const { user, token } = useUser();
   const { carrinho, gruposPorLote, atualizaQuantidade, escolherGrupo, definirResultado } = useCarrinho();
   const { lotes, carregando, erro, tentarDeNovo } = useLotesEvento(eventoId);
@@ -143,14 +142,14 @@ export default function Pagamento() {
           </TouchableOpacity>
           <Text className="font-headline-md text-[18px] text-white">Forma de Pagamento</Text>
         </View>
-        <TouchableOpacity onPress={() => router.replace("/")} accessibilityLabel="Cancelar compra" hitSlop={10}>
+        <TouchableOpacity onPress={() => router.dismissTo("/")} accessibilityLabel="Cancelar compra" hitSlop={10}>
           <MaterialIcons name="highlight-off" size={24} color="#ffffff" />
         </TouchableOpacity>
       </View>
 
       <ScrollView
         className="flex-1"
-        contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 24, paddingBottom: espacoNavBar + ALTURA_RODAPE, gap: 24 }}
+        contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 24, paddingBottom: espacoInferior + ALTURA_RODAPE, gap: 24 }}
         showsVerticalScrollIndicator={false}
       >
         {carregando && <ActivityIndicator color="#bc13fe" className="my-10" />}
@@ -230,7 +229,7 @@ export default function Pagamento() {
 
       <View
         className="absolute inset-x-0 px-6 py-4 bg-background/95 z-50"
-        style={{ bottom: insets.bottom + MARGEM_INFERIOR_NAVBAR + ALTURA_NAVBAR + 12 }}
+        style={{ bottom: insets.bottom + 12 }}
       >
         <TouchableOpacity
           activeOpacity={0.8}

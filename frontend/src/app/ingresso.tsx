@@ -6,7 +6,7 @@ import { useUser } from "@/contexts/UserContext";
 import { CabecalhoGroov } from "../components/CabecalhoGroov";
 import { QrCode } from "../components/QrCode";
 import { TransferirIngresso } from "../components/TransferirIngresso";
-import { useEspacoNavBar } from "../hooks/useEspacoNavBar";
+import { useEspacoInferior } from "../hooks/useEspacoNavBar";
 import { api } from "../utils/api";
 import { formatarCodigo, type IngressoApi } from "../utils/compras";
 import { formatarIntervalo } from "../utils/evento";
@@ -33,7 +33,7 @@ export default function Ingresso() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
   const { token } = useUser();
-  const espacoNavBar = useEspacoNavBar();
+  const espacoInferior = useEspacoInferior();
   const [ingresso, setIngresso] = useState<IngressoApi>();
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState(false);
@@ -88,7 +88,7 @@ export default function Ingresso() {
 
       {!carregando && ingresso && (
         <ScrollView
-          contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 20, paddingBottom: espacoNavBar }}
+          contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 20, paddingBottom: espacoInferior }}
           showsVerticalScrollIndicator={false}
         >
           <View className="flex-row items-center gap-2 mb-3">
@@ -150,7 +150,7 @@ export default function Ingresso() {
             <Text className="font-body-md text-body-md font-bold text-white">Como Chegar</Text>
           </TouchableOpacity>
 
-          {valido && <TransferirIngresso ingresso={ingresso} aoTransferir={() => router.replace("/perfil")} />}
+          {valido && <TransferirIngresso ingresso={ingresso} aoTransferir={() => router.dismissTo("/perfil")} />}
         </ScrollView>
       )}
     </View>

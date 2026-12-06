@@ -4,7 +4,7 @@ import { MaterialIcons } from "@expo/vector-icons";
 import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import { useUser } from "@/contexts/UserContext";
 import { CabecalhoGroov } from "../components/CabecalhoGroov";
-import { useEspacoNavBar } from "../hooks/useEspacoNavBar";
+import { useEspacoInferior } from "../hooks/useEspacoNavBar";
 import { api, ApiError } from "../utils/api";
 import { ROTULO_FUNCAO, type DashboardApi } from "../utils/equipe";
 import { formatarDataHora, formatarPreco } from "../utils/evento";
@@ -25,7 +25,7 @@ const hora = (iso: string) => new Date(iso).toLocaleTimeString("pt-BR", { hour: 
 // Painel de UM evento: só quem é da equipe dele chega aqui. O porteiro vê as entradas, mas não o dinheiro.
 export default function EventoPainel() {
   const router = useRouter();
-  const espacoNavBar = useEspacoNavBar();
+  const espacoInferior = useEspacoInferior();
   const { token } = useUser();
   const { eventoId } = useLocalSearchParams<{ eventoId?: string }>();
   const [painel, setPainel] = useState<DashboardApi | null>(null);
@@ -57,7 +57,7 @@ export default function EventoPainel() {
     <View className="flex-1 bg-background">
       <CabecalhoGroov esquerda={{ icone: "arrow-back", onPress: voltar, rotulo: "Voltar" }} />
       <ScrollView
-        contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 24, paddingBottom: espacoNavBar, gap: 16 }}
+        contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 24, paddingBottom: espacoInferior, gap: 16 }}
         showsVerticalScrollIndicator={false}
       >
         {carregando && <ActivityIndicator color="#bc13fe" className="my-6" />}

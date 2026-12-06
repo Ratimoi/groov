@@ -19,7 +19,7 @@ import {
   ruaEndereco,
   type Rota,
 } from "../utils/mapa";
-import { useEspacoNavBar } from "../hooks/useEspacoNavBar";
+import { useEspacoInferior } from "../hooks/useEspacoNavBar";
 import { useLocalizacao } from "../hooks/useLocalizacao";
 import { criarHtmlMapa } from "../components/htmlMapa";
 
@@ -43,7 +43,7 @@ function textoPreco(eventos: EventoType[]): { rotulo: string; gratuito: boolean 
 
 export default function TelaMapa() {
   const insets = useSafeAreaInsets();
-  const espacoNavBar = useEspacoNavBar();
+  const espacoInferior = useEspacoInferior();
   // WebView<object>: o react-native-webview 14 declara WebView<P = undefined>, e WebViewProps & undefined
   // vira `never` no TypeScript (o JSX recusaria todas as props).
   const webRef = useRef<WebView<object>>(null);
@@ -142,8 +142,8 @@ export default function TelaMapa() {
   const localSelecionado = locais.find((local) => local.endereco.id === localId) ?? null;
   const evento = localSelecionado?.eventos[Math.min(indice, localSelecionado.eventos.length - 1)] ?? null;
 
-  // Espaço livre embaixo para o mapa não enquadrar nada atrás do card e da barra de navegação.
-  const folgaInferior = espacoNavBar + (localSelecionado ? alturaCard || 220 : 0) + 24;
+  // Espaço livre embaixo para o mapa não enquadrar nada atrás do card.
+  const folgaInferior = espacoInferior + (localSelecionado ? alturaCard || 220 : 0) + 24;
 
   const pins = useMemo(
     () =>
@@ -378,7 +378,7 @@ export default function TelaMapa() {
         accessibilityLabel="Minha localização"
         activeOpacity={0.8}
         className="absolute h-11 w-11 items-center justify-center rounded-xl border border-white/15 bg-black/85"
-        style={{ right: MARGEM, bottom: espacoNavBar + (localSelecionado ? alturaCard + 12 : 0) }}
+        style={{ right: MARGEM, bottom: espacoInferior + (localSelecionado ? alturaCard + 12 : 0) }}
       >
         {situacao === "buscando" ? (
           <ActivityIndicator size="small" color="#00eefa" />
@@ -392,7 +392,7 @@ export default function TelaMapa() {
         <View
           onLayout={(event) => setAlturaCard(event.nativeEvent.layout.height)}
           className="absolute rounded-xl border border-primary-container/30 bg-black/90 p-gutter"
-          style={{ left: MARGEM, right: MARGEM, bottom: espacoNavBar - 8 }}
+          style={{ left: MARGEM, right: MARGEM, bottom: espacoInferior - 8 }}
         >
           <View className="mb-2 flex-row items-center justify-between gap-base">
             <View className="h-7 justify-center rounded-full border border-secondary-container/40 bg-secondary-container/10 px-3">
