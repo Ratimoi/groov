@@ -5,7 +5,7 @@ import { useCarrinho } from "@/contexts/CarrinhoContext";
 import { useUser } from "@/contexts/UserContext";
 import { CabecalhoGroov } from "../components/CabecalhoGroov";
 import { BarraSegmentada } from "../components/BarraSegmentada";
-import { useEspacoNavBar } from "../hooks/useEspacoNavBar";
+import { useEspacoInferior } from "../hooks/useEspacoNavBar";
 import { formatarDataHora } from "../utils/evento";
 import { arredondar, formatarReais, precoNoGrupo, TAXA_SERVICO } from "../utils/lote";
 
@@ -27,20 +27,20 @@ export default function PagamentoConfirmado() {
   const router = useRouter();
   const { user } = useUser();
   const { resultado, definirResultado } = useCarrinho();
-  const espacoNavBar = useEspacoNavBar();
+  const espacoInferior = useEspacoInferior();
 
   const sair = (destino: "/" | "/perfil" | "/grupos?aba=pedidos") => {
     definirResultado(null);
-    router.replace(destino);
+    router.dismissTo(destino);
   };
 
   if (!resultado) {
     return (
       <View className="flex-1 bg-background">
-        <CabecalhoGroov esquerda={{ icone: "arrow-back", onPress: () => router.replace("/"), rotulo: "Início" }} />
+        <CabecalhoGroov esquerda={{ icone: "arrow-back", onPress: () => router.dismissTo("/"), rotulo: "Início" }} />
         <View className="flex-1 items-center justify-center px-margin-mobile gap-4">
           <Text className="font-body-md text-body-md text-on-surface-variant text-center">Nenhuma compra recente.</Text>
-          <TouchableOpacity onPress={() => router.replace("/")} className="px-6 py-3 rounded-full border border-primary-container">
+          <TouchableOpacity onPress={() => router.dismissTo("/")} className="px-6 py-3 rounded-full border border-primary-container">
             <Text className="font-label-caps text-label-caps text-primary uppercase">Ver eventos</Text>
           </TouchableOpacity>
         </View>
@@ -76,7 +76,7 @@ export default function PagamentoConfirmado() {
     <View className="flex-1 bg-background">
       <CabecalhoGroov esquerda={{ icone: "close", onPress: () => sair("/"), rotulo: "Fechar" }} />
       <ScrollView
-        contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 24, paddingBottom: espacoNavBar }}
+        contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 24, paddingBottom: espacoInferior }}
         showsVerticalScrollIndicator={false}
       >
         <View className="items-center">

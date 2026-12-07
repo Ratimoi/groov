@@ -8,8 +8,8 @@ vi.mock("../src/config/prisma", () => ({ default: prismaMock }));
 
 const { default: app } = await import("../src/app");
 
-const valido = { titulo: "Festival", cidade: "Olinda", comecaEm: "2026-12-10T20:00:00Z" };
-const salvo = { id: "e1", titulo: "Show", cidade: "Recife", comecaEm: new Date("2026-12-01T22:00:00Z"), terminaEm: null, criadoPorId: "p1" };
+const valido = { titulo: "Festival", enderecoId: "end-olinda", comecaEm: "2026-12-10T20:00:00Z" };
+const salvo = { id: "e1", titulo: "Show", enderecoId: "end-recife", comecaEm: new Date("2026-12-01T22:00:00Z"), terminaEm: null, criadoPorId: "p1" };
 
 describe("tags dos eventos", () => {
   beforeEach(() => {

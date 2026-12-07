@@ -47,13 +47,15 @@ model Evento {
   imagemUrl String?
   comecaEm  DateTime
   terminaEm DateTime?
-  nomeLocal String?
-  cidade    String
   destaque  Boolean?       @default(false)
   // Selos de classificação do evento (ex.: "18+", "open bar"), definidos por quem cria o evento.
   tags      String[]       @default([])
   atracoes  Usuario[]      @relation("AtracoesEvento")
   equipe    MembroEvento[]
+
+  // Onde o evento acontece (nome do local + coordenadas para o mapa).
+  enderecoId String
+  endereco   Endereco @relation(fields: [enderecoId], references: [id])
 
   categoriaId String?
   categoria   Categoria? @relation(fields: [categoriaId], references: [id])
@@ -70,7 +72,32 @@ model Evento {
   validacoes ValidacaoIngresso[]
   avaliacoes AvaliacaoEvento[]
 
+  @@index([enderecoId])
+}
+
+model Endereco {
+  id   String @id @default(cuid())
+  nome String 
+
+  logradouro  String?
+  numero      String?
+  complemento String?
+  bairro      String?
+  cidade      String
+  estado      String? 
+  cep         String? 
+  pais        String  @default("BR")
+
+  latitude  Float
+  longitude Float
+
+  criadoEm     DateTime @default(now())
+  atualizadoEm DateTime @updatedAt
+
+  eventos Evento[]
+
   @@index([cidade])
+  @@index([latitude, longitude])
 }
 
 model Lote {

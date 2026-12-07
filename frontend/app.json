@@ -37,6 +37,12 @@
       "expo-font",
       "expo-secure-store",
       [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "O Groov usa sua localização para mostrar no mapa os eventos perto de você."
+        }
+      ],
+      [
         "expo-camera",
         {
           "cameraPermission": "O Groov usa a câmera para ler o QR code dos ingressos na portaria.",

@@ -1,4 +1,4 @@
-import { Evento } from "@prisma/client";
+import { Endereco, Evento } from "@prisma/client";
 import { EventModel } from "../models/EventModel";
 import type { AuthUser } from "../types/auth";
 import { EventServiceContract, EventoCompleto } from "../types/event";
@@ -33,8 +33,12 @@ export class EventService implements EventServiceContract {
     return toPaginated(events, total, pagination);
   }
 
-  async findById(id: string): Promise<Evento | null> {
+  async findById(id: string): Promise<EventoCompleto | null> {
     return this.eventModel.findById(id);
+  }
+
+  async findEndereco(eventoId: string): Promise<Endereco | null> {
+    return this.eventModel.findEndereco(eventoId);
   }
 
   async create(body: unknown, actor: AuthUser): Promise<Evento> {

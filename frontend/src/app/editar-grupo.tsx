@@ -5,7 +5,7 @@ import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import { useUser } from "@/contexts/UserContext";
 import { CabecalhoGroov } from "../components/CabecalhoGroov";
 import { MIN_TERMO_BUSCA, useBuscaUsuarios } from "../hooks/useBuscaUsuarios";
-import { useEspacoNavBar } from "../hooks/useEspacoNavBar";
+import { useEspacoInferior } from "../hooks/useEspacoNavBar";
 import { api, ApiError } from "../utils/api";
 import { compartilharConvite } from "../utils/convite";
 import type { CompraGrupoApi, PessoaApi } from "../utils/compras";
@@ -37,7 +37,7 @@ export default function EditarGrupo() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
   const { user, token } = useUser();
-  const espacoNavBar = useEspacoNavBar();
+  const espacoInferior = useEspacoInferior();
 
   const [grupo, setGrupo] = useState<GrupoApi | null>(null);
   const [membros, setMembros] = useState<MembroApi[]>([]);
@@ -135,7 +135,7 @@ export default function EditarGrupo() {
           setOcupado(true);
           try {
             await api(caminho, { method: "DELETE", token });
-            router.replace("/grupos");
+            router.dismissTo("/grupos");
           } catch (error) {
             Alert.alert(titulo, error instanceof ApiError ? error.message : "Tente de novo.");
           } finally {
@@ -171,7 +171,7 @@ export default function EditarGrupo() {
       <CabecalhoGroov esquerda={{ icone: "arrow-back", onPress: voltar, rotulo: "Voltar" }} />
       <ScrollView
         keyboardShouldPersistTaps="handled"
-        contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 24, paddingBottom: espacoNavBar }}
+        contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 24, paddingBottom: espacoInferior }}
         showsVerticalScrollIndicator={false}
       >
         {carregando && <ActivityIndicator color="#bc13fe" className="my-10" />}

@@ -140,68 +140,222 @@ const categorias: Prisma.CategoriaCreateManyInput[] = [
     { id: "cat-educativos", nome: "Educativos" }
 ];
 
+// Criando os Endereços (locais reais de Pelotas). Coordenadas em graus decimais (WGS 84).
+// Um mesmo local pode receber mais de um evento (ex.: Centro de Eventos Fenadoce, Clube Caixeiral).
+const enderecos: Prisma.EnderecoCreateManyInput[] = [
+    {
+        id: "end-fenadoce",
+        nome: "Centro de Eventos Fenadoce",
+        logradouro: "Avenida Pinheiro Machado",
+        numero: "3390",
+        bairro: "Barragem Santa Bárbara",
+        cidade: "Pelotas",
+        estado: "RS",
+        cep: "96040500",
+        latitude: -31.7380,
+        longitude: -52.3640
+    },
+    {
+        id: "end-caixeiral-campestre",
+        nome: "Clube Caixeiral - Sede Campestre",
+        logradouro: "Avenida Adolfo Fetter",
+        numero: "1401",
+        bairro: "Recanto de Portugal",
+        cidade: "Pelotas",
+        estado: "RS",
+        cep: "96083000",
+        latitude: -31.7570,
+        longitude: -52.2930
+    },
+    {
+        id: "end-praia-laranjal",
+        nome: "Praia do Laranjal",
+        complemento: "Orla do Balneário Santo Antônio, próximo à Av. Rio Grande do Sul",
+        bairro: "Laranjal",
+        cidade: "Pelotas",
+        estado: "RS",
+        latitude: -31.7695,
+        longitude: -52.2225
+    },
+    {
+        id: "end-mercado-central",
+        nome: "Mercado Central de Pelotas",
+        logradouro: "Praça Sete de Julho",
+        numero: "179",
+        bairro: "Centro",
+        cidade: "Pelotas",
+        estado: "RS",
+        cep: "96020010",
+        latitude: -31.7702,
+        longitude: -52.3436
+    },
+    {
+        id: "end-theatro-sete-de-abril",
+        nome: "Theatro Sete de Abril",
+        logradouro: "Praça Coronel Pedro Osório",
+        bairro: "Centro",
+        cidade: "Pelotas",
+        estado: "RS",
+        cep: "96015010",
+        latitude: -31.7712,
+        longitude: -52.3410
+    },
+    {
+        id: "end-malg",
+        nome: "Museu de Arte Leopoldo Gotuzzo (MALG)",
+        logradouro: "Praça Sete de Julho",
+        numero: "180",
+        complemento: "Prédio do antigo Lyceu, em frente ao Mercado Central",
+        bairro: "Centro",
+        cidade: "Pelotas",
+        estado: "RS",
+        cep: "96020010",
+        latitude: -31.7697,
+        longitude: -52.3441
+    },
+    {
+        id: "end-theatro-guarany",
+        nome: "Theatro Guarany",
+        logradouro: "Rua Lobo da Costa",
+        numero: "849",
+        bairro: "Centro",
+        cidade: "Pelotas",
+        estado: "RS",
+        cep: "96010150",
+        latitude: -31.7728,
+        longitude: -52.3405
+    },
+    {
+        id: "end-cine-ufpel",
+        nome: "Cine UFPel",
+        logradouro: "Rua Lobo da Costa",
+        numero: "447",
+        complemento: "Agência da Lagoa Mirim, entrada pela Rua Álvaro Chaves",
+        bairro: "Centro",
+        cidade: "Pelotas",
+        estado: "RS",
+        cep: "96010150",
+        latitude: -31.7738,
+        longitude: -52.3462
+    },
+    {
+        id: "end-parque-tecnologico",
+        nome: "Pelotas Parque Tecnológico",
+        logradouro: "Avenida Domingos de Almeida",
+        numero: "1785",
+        cidade: "Pelotas",
+        estado: "RS",
+        cep: "96085470",
+        latitude: -31.7505,
+        longitude: -52.3305
+    },
+    {
+        id: "end-ufpel-campus-anglo",
+        nome: "UFPel - Campus Anglo",
+        logradouro: "Rua Gomes Carneiro",
+        numero: "1",
+        bairro: "Centro",
+        cidade: "Pelotas",
+        estado: "RS",
+        cep: "96010610",
+        latitude: -31.7816,
+        longitude: -52.3270
+    },
+    {
+        id: "end-ucpel-campus-1",
+        nome: "Universidade Católica de Pelotas - Campus I",
+        logradouro: "Rua Gonçalves Chaves",
+        numero: "373",
+        bairro: "Centro",
+        cidade: "Pelotas",
+        estado: "RS",
+        cep: "96015560",
+        latitude: -31.7742,
+        longitude: -52.3434
+    },
+    {
+        id: "end-ifsul-pelotas",
+        nome: "IFSul - Câmpus Pelotas",
+        logradouro: "Praça Vinte de Setembro",
+        numero: "455",
+        bairro: "Centro",
+        cidade: "Pelotas",
+        estado: "RS",
+        cep: "96015360",
+        latitude: -31.7660,
+        longitude: -52.3465
+    },
+    {
+        id: "end-bibliotheca-publica",
+        nome: "Bibliotheca Pública Pelotense",
+        logradouro: "Praça Coronel Pedro Osório",
+        complemento: "Ao lado da Prefeitura",
+        bairro: "Centro",
+        cidade: "Pelotas",
+        estado: "RS",
+        cep: "96015010",
+        latitude: -31.7718,
+        longitude: -52.3413
+    }
+];
+
 // Criando os Eventos
 const eventos: Prisma.EventoCreateManyInput[] = [
     // ---------- FESTAS ----------
     {
         id: "evt-festa-01",
         titulo: "Noite Eletrônica Neon",
-        descricao: "Prepare-se para uma noite inteira de música eletrônica comandada pelos principais DJs da cena nacional, passando por house, techno e progressive até o amanhecer. A Arena Pulse será transformada em um verdadeiro túnel de luzes neon, com projeções mapeadas, lasers sincronizados com a batida e um sistema de som de alta potência. O evento conta ainda com área lounge para descanso, bares espalhados por todo o espaço e food trucks com opções variadas. Venha com roupas claras ou fluorescentes e aproveite cada detalhe dessa experiência sensorial que promete ser a festa mais brilhante do ano.",
+        descricao: "Prepare-se para uma noite inteira de música eletrônica comandada pelos principais DJs da cena nacional, passando por house, techno e progressive até o amanhecer. O pavilhão do Centro de Eventos Fenadoce será transformado em um verdadeiro túnel de luzes neon, com projeções mapeadas, lasers sincronizados com a batida e um sistema de som de alta potência. O evento conta ainda com área lounge para descanso, bares espalhados por todo o espaço e food trucks com opções variadas. Venha com roupas claras ou fluorescentes e aproveite cada detalhe dessa experiência sensorial que promete ser a festa mais brilhante do ano.",
         imagemUrl: "https://images.unsplash.com/photo-1574391884720-bbc3740c59d1",
         comecaEm: new Date(AGORA - 2 * HORA_MS), // acontecendo agora: serve para testar leitura de QR e painel
         terminaEm: new Date(AGORA + 6 * HORA_MS),
         destaque: true,
-        nomeLocal: "Arena Pulse",
-        cidade: "Porto Alegre",
+        enderecoId: "end-fenadoce",
         categoriaId: "cat-festas",
         criadoPorId: "usr-produtor-01"
     },
     {
         id: "evt-festa-02",
         titulo: "Baile do Havaí",
-        descricao: "O Clube Atlântico vira um pedaço do Havaí em uma festa temática à beira da piscina, com decoração tropical, tochas, flores e muito clima de verão. A noite tem open bar de drinks tropicais, como piña colada, caipirinhas de frutas e mai tai, além de mesa de frutas frescas durante todo o evento. Na programação musical, bandas de axé, pagode e sertanejo se revezam no palco, intercaladas com DJ tocando os hits do momento. Cada participante recebe um colar havaiano na entrada, e as melhores fantasias temáticas concorrem a prêmios ao longo da noite.",
+        descricao: "A sede campestre do Clube Caixeiral vira um pedaço do Havaí em uma festa temática à beira da piscina, com decoração tropical, tochas, flores e muito clima de verão. A noite tem open bar de drinks tropicais, como piña colada, caipirinhas de frutas e mai tai, além de mesa de frutas frescas durante todo o evento. Na programação musical, bandas de axé, pagode e sertanejo se revezam no palco, intercaladas com DJ tocando os hits do momento. Cada participante recebe um colar havaiano na entrada, e as melhores fantasias temáticas concorrem a prêmios ao longo da noite.",
         imagemUrl: "https://images.unsplash.com/photo-1533174072545-7a4b6ad7a6c3",
         comecaEm: deslocar("2026-12-05T21:00:00-03:00"),
         terminaEm: deslocar("2026-12-06T04:00:00-03:00"),
-        nomeLocal: "Clube Atlântico",
-        cidade: "Florianópolis",
+        enderecoId: "end-caixeiral-campestre",
         categoriaId: "cat-festas",
         criadoPorId: "usr-produtor-01"
     },
     {
         id: "evt-festa-03",
         titulo: "Réveillon Estrelas 2027",
-        descricao: "Celebre a chegada de 2027 em grande estilo na Orla Central, com uma estrutura completa montada de frente para o mar. A festa conta com shows ao vivo de artistas nacionais, DJ após a meia-noite e uma queima de fogos de 15 minutos que promete iluminar todo o céu da cidade. Os convidados do camarote têm acesso a ceia completa, open bar premium e área exclusiva com vista privilegiada para os fogos. O evento oferece ainda segurança reforçada, banheiros climatizados e pontos de transporte organizados para a volta, para que você só se preocupe em comemorar.",
+        descricao: "Celebre a chegada de 2027 em grande estilo na orla da Praia do Laranjal, com uma estrutura completa montada de frente para a Lagoa dos Patos. A festa conta com shows ao vivo de artistas nacionais, DJ após a meia-noite e uma queima de fogos de 15 minutos que promete iluminar todo o céu da cidade. Os convidados do camarote têm acesso a ceia completa, open bar premium e área exclusiva com vista privilegiada para os fogos. O evento oferece ainda segurança reforçada, banheiros climatizados e pontos de transporte organizados para a volta, para que você só se preocupe em comemorar.",
         imagemUrl: "https://images.unsplash.com/photo-1467810563316-b5476525c0f9",
         comecaEm: deslocar("2026-12-31T22:00:00-03:00"),
         terminaEm: deslocar("2027-01-01T06:00:00-03:00"),
         destaque: true,
-        nomeLocal: "Orla Central",
-        cidade: "Rio de Janeiro",
+        enderecoId: "end-praia-laranjal",
         categoriaId: "cat-festas",
         criadoPorId: "usr-produtor-01"
     },
     {
         id: "evt-festa-04",
         titulo: "Festa Anos 2000",
-        descricao: "Volte no tempo com a Festa Anos 2000, uma noite dedicada aos maiores sucessos que marcaram a década, do pop internacional ao rock nacional, passando pelo funk melody e pelas músicas que tocavam sem parar nas rádios. O Galpão Retrô ganha decoração inspirada na época, com cenários para fotos, telas exibindo clipes clássicos e uma pista de dança cheia de nostalgia. Durante a festa acontece um concurso de fantasias, premiando quem melhor representar os ícones e a moda daquele período. Separe sua calça de cintura baixa, seu boné de aba reta e venha reviver os melhores momentos dessa geração.",
+        descricao: "Volte no tempo com a Festa Anos 2000, uma noite dedicada aos maiores sucessos que marcaram a década, do pop internacional ao rock nacional, passando pelo funk melody e pelas músicas que tocavam sem parar nas rádios. O salão do Clube Caixeiral ganha decoração inspirada na época, com cenários para fotos, telas exibindo clipes clássicos e uma pista de dança cheia de nostalgia. Durante a festa acontece um concurso de fantasias, premiando quem melhor representar os ícones e a moda daquele período. Separe sua calça de cintura baixa, seu boné de aba reta e venha reviver os melhores momentos dessa geração.",
         imagemUrl: "https://images.unsplash.com/photo-1492684223066-81342ee5ff30",
         comecaEm: deslocar("2027-01-23T22:00:00-03:00"),
         terminaEm: deslocar("2027-01-24T05:00:00-03:00"),
-        nomeLocal: "Galpão Retrô",
-        cidade: "Curitiba",
+        enderecoId: "end-caixeiral-campestre",
         categoriaId: "cat-festas",
         criadoPorId: "usr-produtor-01"
     },
     {
         id: "evt-festa-05",
         titulo: "Bloco Carnavalesco Folia Sul",
-        descricao: "O Bloco Carnavalesco Folia Sul abre a temporada de carnaval com um grande esquenta no Largo do Mercado, reunindo foliões de todas as idades. A programação traz bateria de escola de samba ao vivo, marchinhas tradicionais e um trio elétrico que percorre as ruas do centro histórico ao longo da tarde. Quem adquirir o abadá terá acesso à área reservada próxima ao trio, com bebidas inclusas e banheiros exclusivos. Capriche na fantasia, chame os amigos e venha aproveitar uma das festas de rua mais animadas da região.",
+        descricao: "O Bloco Carnavalesco Folia Sul abre a temporada de carnaval com um grande esquenta no entorno do Mercado Central, reunindo foliões de todas as idades. A programação traz bateria de escola de samba ao vivo, marchinhas tradicionais e um trio elétrico que percorre as ruas do centro histórico ao longo da tarde. Quem adquirir o abadá terá acesso à área reservada próxima ao trio, com bebidas inclusas e banheiros exclusivos. Capriche na fantasia, chame os amigos e venha aproveitar uma das festas de rua mais animadas da região.",
         imagemUrl: "https://images.unsplash.com/photo-1518998053901-5348d3961a04",
         comecaEm: deslocar("2027-02-06T15:00:00-03:00"),
         terminaEm: deslocar("2027-02-06T23:00:00-03:00"),
-        nomeLocal: "Largo do Mercado",
-        cidade: "Pelotas",
+        enderecoId: "end-mercado-central",
         categoriaId: "cat-festas",
         criadoPorId: "usr-produtor-01"
     },
@@ -210,49 +364,45 @@ const eventos: Prisma.EventoCreateManyInput[] = [
     {
         id: "evt-cultural-01",
         titulo: "Orquestra Sinfônica: Clássicos do Cinema",
-        descricao: "A Orquestra Sinfônica sobe ao palco do Theatro São Pedro para um concerto especial dedicado às trilhas sonoras mais marcantes da história do cinema. O repertório inclui temas de grandes compositores de Hollywood, passando por aventuras épicas, romances clássicos e ficções científicas que conquistaram gerações. Durante a apresentação, cenas dos filmes são projetadas em um telão, criando uma experiência que une música e imagem de forma emocionante. Um programa ideal para os amantes da sétima arte e para quem deseja conhecer a música orquestral de uma forma leve e envolvente.",
+        descricao: "A Orquestra Sinfônica sobe ao palco do Theatro Sete de Abril para um concerto especial dedicado às trilhas sonoras mais marcantes da história do cinema. O repertório inclui temas de grandes compositores de Hollywood, passando por aventuras épicas, romances clássicos e ficções científicas que conquistaram gerações. Durante a apresentação, cenas dos filmes são projetadas em um telão, criando uma experiência que une música e imagem de forma emocionante. Um programa ideal para os amantes da sétima arte e para quem deseja conhecer a música orquestral de uma forma leve e envolvente.",
         imagemUrl: "https://images.unsplash.com/photo-1465847899084-d164df4dedc6",
         comecaEm: deslocar("2026-11-20T20:00:00-03:00"),
         terminaEm: deslocar("2026-11-20T22:00:00-03:00"),
         destaque: true,
-        nomeLocal: "Theatro São Pedro",
-        cidade: "Porto Alegre",
+        enderecoId: "end-theatro-sete-de-abril",
         categoriaId: "cat-culturais",
         criadoPorId: "usr-produtor-01"
     },
     {
         id: "evt-cultural-02",
         titulo: "Exposição Arte Contemporânea Brasileira",
-        descricao: "O Museu de Arte Moderna recebe uma grande mostra dedicada à produção de artistas brasileiros contemporâneos, reunindo pinturas, esculturas, fotografias e obras digitais. A exposição está organizada em núcleos temáticos que discutem identidade, cidade, natureza e tecnologia, mostrando a diversidade da arte produzida no país nas últimas décadas. Além das obras tradicionais, o público pode interagir com instalações imersivas que reagem ao movimento e ao som dos visitantes. Visitas guiadas acontecem diariamente, e aos fins de semana há oficinas gratuitas para crianças e adultos.",
+        descricao: "O Museu de Arte Leopoldo Gotuzzo (MALG) recebe uma grande mostra dedicada à produção de artistas brasileiros contemporâneos, reunindo pinturas, esculturas, fotografias e obras digitais. A exposição está organizada em núcleos temáticos que discutem identidade, cidade, natureza e tecnologia, mostrando a diversidade da arte produzida no país nas últimas décadas. Além das obras tradicionais, o público pode interagir com instalações imersivas que reagem ao movimento e ao som dos visitantes. Visitas guiadas acontecem diariamente, e aos fins de semana há oficinas gratuitas para crianças e adultos.",
         imagemUrl: "https://images.unsplash.com/photo-1531058020387-3be344556be6",
         comecaEm: deslocar("2026-11-28T10:00:00-03:00"),
         terminaEm: deslocar("2026-12-20T18:00:00-03:00"),
-        nomeLocal: "Museu de Arte Moderna",
-        cidade: "São Paulo",
+        enderecoId: "end-malg",
         categoriaId: "cat-culturais",
         criadoPorId: "usr-produtor-01"
     },
     {
         id: "evt-cultural-03",
         titulo: "Peça Teatral: O Auto da Compadecida",
-        descricao: "O Teatro Guaíra apresenta uma nova montagem do clássico de Ariano Suassuna, acompanhando as aventuras de João Grilo e Chicó pelo sertão nordestino. Com muito humor e personagens inesquecíveis, a peça mistura crítica social, religiosidade popular e situações hilárias que conquistam o público de todas as idades. O espetáculo conta com cenário inspirado na xilogravura e na literatura de cordel, além de trilha sonora executada ao vivo com instrumentos regionais. Uma oportunidade imperdível de rever ou conhecer uma das obras mais queridas da dramaturgia brasileira.",
+        descricao: "O Theatro Guarany apresenta uma nova montagem do clássico de Ariano Suassuna, acompanhando as aventuras de João Grilo e Chicó pelo sertão nordestino. Com muito humor e personagens inesquecíveis, a peça mistura crítica social, religiosidade popular e situações hilárias que conquistam o público de todas as idades. O espetáculo conta com cenário inspirado na xilogravura e na literatura de cordel, além de trilha sonora executada ao vivo com instrumentos regionais. Uma oportunidade imperdível de rever ou conhecer uma das obras mais queridas da dramaturgia brasileira.",
         imagemUrl: "https://images.unsplash.com/photo-1503095396549-807759245b35",
         comecaEm: deslocar("2026-12-10T20:30:00-03:00"),
         terminaEm: deslocar("2026-12-10T22:30:00-03:00"),
-        nomeLocal: "Teatro Guaíra",
-        cidade: "Curitiba",
+        enderecoId: "end-theatro-guarany",
         categoriaId: "cat-culturais",
         criadoPorId: "usr-produtor-01"
     },
     {
         id: "evt-cultural-04",
         titulo: "Festival de Música Nativista",
-        descricao: "Durante três dias, o Parque da Harmonia recebe o Festival de Música Nativista, uma celebração da cultura e das tradições gaúchas. A programação reúne apresentações de músicos regionais, concursos de composição, invernadas artísticas com danças tradicionais e rodas de chimarrão ao ar livre. A área gastronômica oferece pratos típicos como churrasco de fogo de chão, arroz carreteiro e doces campeiros. O festival também conta com feira de artesanato, exposição de trajes típicos e espaço infantil, tornando o evento ideal para toda a família.",
+        descricao: "Durante três dias, o Centro de Eventos Fenadoce recebe o Festival de Música Nativista, uma celebração da cultura e das tradições gaúchas. A programação reúne apresentações de músicos regionais, concursos de composição, invernadas artísticas com danças tradicionais e rodas de chimarrão ao ar livre. A área gastronômica oferece pratos típicos como churrasco de fogo de chão, arroz carreteiro e doces campeiros. O festival também conta com feira de artesanato, exposição de trajes típicos e espaço infantil, tornando o evento ideal para toda a família.",
         imagemUrl: "https://images.unsplash.com/photo-1501386761578-eac5c94b800a",
         comecaEm: deslocar("2027-01-15T18:00:00-03:00"),
         terminaEm: deslocar("2027-01-17T23:00:00-03:00"),
-        nomeLocal: "Parque da Harmonia",
-        cidade: "Porto Alegre",
+        enderecoId: "end-fenadoce",
         categoriaId: "cat-culturais",
         criadoPorId: "usr-produtor-01"
     },
@@ -263,8 +413,7 @@ const eventos: Prisma.EventoCreateManyInput[] = [
         imagemUrl: "https://images.unsplash.com/photo-1489599849927-2ee91cede3ba",
         comecaEm: deslocar("2027-02-18T19:00:00-03:00"),
         terminaEm: deslocar("2027-02-21T23:00:00-03:00"),
-        nomeLocal: "Cine Cultura",
-        cidade: "Belo Horizonte",
+        enderecoId: "end-cine-ufpel",
         categoriaId: "cat-culturais",
         criadoPorId: "usr-produtor-01"
     },
@@ -277,8 +426,7 @@ const eventos: Prisma.EventoCreateManyInput[] = [
         imagemUrl: "https://images.unsplash.com/photo-1517694712202-14dd9538aa97",
         comecaEm: deslocar("2026-11-21T09:00:00-03:00"),
         terminaEm: deslocar("2026-11-21T17:00:00-03:00"),
-        nomeLocal: "Hub de Inovação Tecnopuc",
-        cidade: "Porto Alegre",
+        enderecoId: "end-parque-tecnologico",
         categoriaId: "cat-educativos",
         criadoPorId: "usr-produtor-01"
     },
@@ -289,8 +437,7 @@ const eventos: Prisma.EventoCreateManyInput[] = [
         imagemUrl: "https://images.unsplash.com/photo-1554224155-6726b3ff858f",
         comecaEm: deslocar("2026-12-03T19:00:00-03:00"),
         terminaEm: deslocar("2026-12-03T21:00:00-03:00"),
-        nomeLocal: "Auditório Central",
-        cidade: "Pelotas",
+        enderecoId: "end-ufpel-campus-anglo",
         categoriaId: "cat-educativos",
         criadoPorId: "usr-produtor-01"
     },
@@ -302,32 +449,29 @@ const eventos: Prisma.EventoCreateManyInput[] = [
         comecaEm: deslocar("2027-01-28T08:30:00-03:00"),
         terminaEm: deslocar("2027-01-29T18:00:00-03:00"),
         destaque: true,
-        nomeLocal: "Centro de Convenções",
-        cidade: "São Paulo",
+        enderecoId: "end-ucpel-campus-1",
         categoriaId: "cat-educativos",
         criadoPorId: "usr-produtor-01"
     },
     {
         id: "evt-educativo-04",
         titulo: "Feira de Ciências e Astronomia",
-        descricao: "A Feira de Ciências e Astronomia transforma o Planetário Municipal em um grande laboratório aberto ao público, com atividades para crianças, jovens e adultos. Os visitantes podem participar de experimentos interativos de física e química, conhecer projetos desenvolvidos por estudantes e assistir a sessões especiais na cúpula do planetário. Ao anoitecer, telescópios são montados na área externa para a observação da Lua, de planetas e de constelações, com explicações de astrônomos. Oficinas de construção de foguetes e lunetas completam a programação, tornando o dia uma experiência educativa e divertida para toda a família.",
+        descricao: "A Feira de Ciências e Astronomia transforma o câmpus Pelotas do IFSul em um grande laboratório aberto ao público, com atividades para crianças, jovens e adultos. Os visitantes podem participar de experimentos interativos de física e química, conhecer projetos desenvolvidos por estudantes e assistir a sessões especiais em um planetário inflável montado no ginásio. Ao anoitecer, telescópios são montados na área externa para a observação da Lua, de planetas e de constelações, com explicações de astrônomos. Oficinas de construção de foguetes e lunetas completam a programação, tornando o dia uma experiência educativa e divertida para toda a família.",
         imagemUrl: "https://images.unsplash.com/photo-1446776811953-b23d57bd21aa",
         comecaEm: deslocar("2027-02-13T10:00:00-03:00"),
         terminaEm: deslocar("2027-02-13T20:00:00-03:00"),
-        nomeLocal: "Planetário Municipal",
-        cidade: "Florianópolis",
+        enderecoId: "end-ifsul-pelotas",
         categoriaId: "cat-educativos",
         criadoPorId: "usr-produtor-01"
     },
     {
         id: "evt-educativo-05",
         titulo: "Curso de Fotografia com Celular",
-        descricao: "Curso prático para quem deseja tirar fotos de qualidade profissional usando apenas o celular. Os participantes aprendem técnicas de composição, como regra dos terços e linhas de condução, além de como aproveitar a luz natural e configurar o modo manual da câmera. Na segunda parte do curso, é realizada uma saída fotográfica pelos arredores do Espaço Criativo para colocar em prática o que foi ensinado. O encontro termina com uma aula de edição em aplicativos gratuitos, ensinando a ajustar cores, contraste e enquadramento para deixar as fotos prontas para as redes sociais.",
+        descricao: "Curso prático para quem deseja tirar fotos de qualidade profissional usando apenas o celular. Os participantes aprendem técnicas de composição, como regra dos terços e linhas de condução, além de como aproveitar a luz natural e configurar o modo manual da câmera. Na segunda parte do curso, é realizada uma saída fotográfica pelo Centro Histórico, ao redor da Praça Coronel Pedro Osório para colocar em prática o que foi ensinado. O encontro termina com uma aula de edição em aplicativos gratuitos, ensinando a ajustar cores, contraste e enquadramento para deixar as fotos prontas para as redes sociais.",
         imagemUrl: "https://images.unsplash.com/photo-1452587925148-ce544e77e70d",
         comecaEm: deslocar("2027-03-06T14:00:00-03:00"),
         terminaEm: deslocar("2027-03-06T18:00:00-03:00"),
-        nomeLocal: "Espaço Criativo",
-        cidade: "Rio de Janeiro",
+        enderecoId: "end-bibliotheca-publica",
         categoriaId: "cat-educativos",
         criadoPorId: "usr-produtor-01"
     }
@@ -426,6 +570,9 @@ export async function aplicarSeed(prisma: PrismaClient | Prisma.TransactionClien
 
     await prisma.categoria.createMany({ data: categorias, skipDuplicates: true });
     log(`${categorias.length} Categorias Cadastradas...`);
+
+    await prisma.endereco.createMany({ data: enderecos, skipDuplicates: true });
+    log(`${enderecos.length} Endereços Cadastrados...`);
 
     await prisma.evento.createMany({ data: eventos, skipDuplicates: true });
     log(`${eventos.length} Eventos Cadastrados...`);

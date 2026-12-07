@@ -1,4 +1,5 @@
 import type { CategoriaType } from "./CategoriaType";
+import type { EnderecoType } from "./EnderecoType";
 import type { UsuarioType } from "./UsuarioType";
 import type { LoteType } from "./LoteType";
 import type { PedidoType } from "./PedidoType";
@@ -12,8 +13,11 @@ export type EventoType = {
   imagemUrl?: string | null;
   comecaEm: Date;
   terminaEm?: Date | null;
+  // Ainda usados por telas antigas; o backend agora manda o local em `endereco`.
   nomeLocal?: string | null;
   cidade: string;
+  enderecoId?: string;
+  endereco?: EnderecoType | null;
   categoriaId?: string | null;
   categoria?: CategoriaType | null;
   criadoPorId?: string | null;

@@ -3,12 +3,12 @@ import { ActivityIndicator, Alert, Image, ScrollView, Text, TouchableOpacity, Vi
 import { MaterialIcons } from "@expo/vector-icons";
 import { useFocusEffect, useRouter } from "expo-router";
 import { useUser } from "@/contexts/UserContext";
-import { CabecalhoGroov } from "../components/CabecalhoGroov";
-import { QrCode } from "../components/QrCode";
-import { useEspacoNavBar } from "../hooks/useEspacoNavBar";
-import { api, ApiError } from "../utils/api";
-import { formatarCodigo, type IngressoApi } from "../utils/compras";
-import { formatarDataHora } from "../utils/evento";
+import { CabecalhoGroov } from "../../components/CabecalhoGroov";
+import { QrCode } from "../../components/QrCode";
+import { useEspacoNavBar } from "../../hooks/useEspacoNavBar";
+import { api, ApiError } from "../../utils/api";
+import { formatarCodigo, type IngressoApi } from "../../utils/compras";
+import { formatarDataHora } from "../../utils/evento";
 
 const ROTULO_STATUS = { VALIDO: "VÁLIDO", USADO: "USADO", CANCELADO: "CANCELADO" } as const;
 type Aba = "perfil" | "ingressos";
@@ -250,7 +250,7 @@ export default function Perfil() {
                 <Text className="font-body-md text-body-md text-on-surface-variant text-center">
                   Você ainda não tem ingressos. Escolha um evento e garanta o seu.
                 </Text>
-                <TouchableOpacity onPress={() => router.push("/")} className="bg-primary-container rounded-xl px-6 py-3">
+                <TouchableOpacity onPress={() => router.navigate("/")} className="bg-primary-container rounded-xl px-6 py-3">
                   <Text className="font-label-caps text-label-caps text-white uppercase">Ver eventos</Text>
                 </TouchableOpacity>
               </View>

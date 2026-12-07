@@ -4,7 +4,7 @@ import { MaterialIcons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { useUser, type DadosEditaveis } from "@/contexts/UserContext";
 import { CabecalhoGroov } from "../components/CabecalhoGroov";
-import { useEspacoNavBar } from "../hooks/useEspacoNavBar";
+import { useEspacoInferior } from "../hooks/useEspacoNavBar";
 import { ApiError } from "../utils/api";
 import { cpfValido, mascararCpf } from "../utils/cpf";
 
@@ -39,7 +39,7 @@ function Campo({ rotulo, valor, onChange, placeholder, teclado = "default", ajud
 // Ver e alterar os dados da conta. O CPF nunca volta da API: aqui só se informa ou troca.
 export default function MeusDados() {
   const router = useRouter();
-  const espacoNavBar = useEspacoNavBar();
+  const espacoInferior = useEspacoInferior();
   const { user, atualizarDados } = useUser();
   const [nome, setNome] = useState(user?.nome ?? "");
   const [username, setUsername] = useState(user?.username ?? "");
@@ -84,7 +84,7 @@ export default function MeusDados() {
       <CabecalhoGroov esquerda={{ icone: "arrow-back", onPress: voltar, rotulo: "Voltar" }} />
       <ScrollView
         keyboardShouldPersistTaps="handled"
-        contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 24, paddingBottom: espacoNavBar }}
+        contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 24, paddingBottom: espacoInferior }}
         showsVerticalScrollIndicator={false}
       >
         <Text className="font-headline-lg-mobile text-headline-lg-mobile text-on-surface">Meus Dados</Text>

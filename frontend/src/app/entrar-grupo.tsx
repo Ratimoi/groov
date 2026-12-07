@@ -42,7 +42,7 @@ export default function EntrarGrupo() {
             <Text className="font-headline-md text-headline-md text-on-surface text-center">
               {entrada.jaEraMembro ? "Você já está em" : "Você entrou em"} {entrada.grupo.nome}
             </Text>
-            <TouchableOpacity onPress={() => router.replace("/grupos")} className="bg-primary-container rounded-xl px-8 py-3.5 mt-2">
+            <TouchableOpacity onPress={() => router.dismissTo("/grupos")} className="bg-primary-container rounded-xl px-8 py-3.5 mt-2">
               <Text className="font-label-caps text-label-caps text-white uppercase">Ver meus grupos</Text>
             </TouchableOpacity>
           </View>

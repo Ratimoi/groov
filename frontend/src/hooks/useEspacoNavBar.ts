@@ -9,3 +9,9 @@ export function useEspacoNavBar() {
   const insets = useSafeAreaInsets();
   return insets.bottom + MARGEM_INFERIOR_NAVBAR + ALTURA_NAVBAR + FOLGA;
 }
+
+// Telas da pilha (fora das abas) não mostram a NavBar: só a área segura e a folga.
+export function useEspacoInferior() {
+  const insets = useSafeAreaInsets();
+  return insets.bottom + FOLGA;
+}

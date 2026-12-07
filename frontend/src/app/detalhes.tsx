@@ -5,12 +5,11 @@ import { LinearGradient } from "expo-linear-gradient";
 import { useRouter, useLocalSearchParams } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { EventoType } from "@/utils";
-import { useEspacoNavBar } from "../hooks/useEspacoNavBar";
+import { useEspacoInferior } from "../hooks/useEspacoNavBar";
 import { useContagem } from "../hooks/useContagem";
 import { AvaliacoesEvento } from "../components/AvaliacoesEvento";
 import { CabecalhoGroov } from "../components/CabecalhoGroov";
 import { formatarIntervalo } from "../utils/evento";
-import { ALTURA_NAVBAR, MARGEM_INFERIOR_NAVBAR } from "../components/NavBar";
 
 const apiUrl = process.env.EXPO_PUBLIC_API_URL;
 const MAX_ATRACOES_VISIVEIS = 3;
@@ -19,7 +18,7 @@ const doisDigitos = (valor: number) => String(valor).padStart(2, "0");
 
 export default function DetalhesEvento() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const espacoNavBar = useEspacoNavBar();
+  const espacoInferior = useEspacoInferior();
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const [evento, setEvento] = useState<EventoType>();
@@ -118,7 +117,7 @@ export default function DetalhesEvento() {
     <View className="flex-1 bg-background">
       <ScrollView
         className="flex-1"
-        contentContainerStyle={{ paddingBottom: espacoNavBar + 64 }}
+        contentContainerStyle={{ paddingBottom: espacoInferior + 64 }}
         showsVerticalScrollIndicator={false}
       >
         <View className="relative w-full aspect-[4/5] overflow-hidden">
@@ -203,7 +202,7 @@ export default function DetalhesEvento() {
 
         {atracoes.length > 0 && (
           <View className="px-margin-mobile pb-8">
-            <Text className="font-headline-md text-headline-md text-white mb-4">Lineup</Text>
+            <Text className="font-headline-md text-headline-md text-white mb-4">Atrações</Text>
             <View className="flex-row gap-stack-md">
               {atracoesVisiveis.map((atracao) => (
                 <View
@@ -252,7 +251,7 @@ export default function DetalhesEvento() {
       <View
         className="absolute right-0 w-full px-margin-mobile flex-row justify-end z-50"
         pointerEvents="box-none"
-        style={{ bottom: insets.bottom + MARGEM_INFERIOR_NAVBAR + ALTURA_NAVBAR + 12 }}
+        style={{ bottom: insets.bottom + 12 }}
       >
         <TouchableOpacity
           activeOpacity={0.8}
