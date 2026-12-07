@@ -102,7 +102,7 @@ export default function MeusEventos() {
               </View>
             </View>
             <Text className="font-body-sm text-body-sm text-on-surface-variant" numberOfLines={1}>
-              {formatarDataHora(evento.comecaEm)} • {evento.cidade}
+              {formatarDataHora(evento.comecaEm)} • {evento.endereco.nome}, {evento.endereco.cidade}
             </Text>
           </TouchableOpacity>
         ))}

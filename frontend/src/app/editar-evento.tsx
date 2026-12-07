@@ -5,16 +5,17 @@ import { useUser } from "@/contexts/UserContext";
 import { CabecalhoGroov } from "../components/CabecalhoGroov";
 import { CampoTexto as Campo } from "../components/CampoTexto";
 import { SeletorCategoria } from "../components/SeletorCategoria";
+import { SeletorEndereco } from "../components/SeletorEndereco";
 import { useEspacoInferior } from "../hooks/useEspacoNavBar";
 import { api, ApiError } from "../utils/api";
 import { camposDeDataHora, lerDataHora, mascararData, mascararHora } from "../utils/dataHora";
+import type { EnderecoType } from "../utils/EnderecoType";
 import type { FuncaoEvento } from "../utils/equipe";
 
 type EventoApi = {
   id: string;
   titulo: string;
-  cidade: string;
-  nomeLocal: string | null;
+  endereco: EnderecoType | null;
   descricao: string | null;
   imagemUrl: string | null;
   tags: string[];
@@ -36,8 +37,7 @@ export default function EditarEvento() {
   const [carregando, setCarregando] = useState(true);
   const [erroCarga, setErroCarga] = useState("");
   const [titulo, setTitulo] = useState("");
-  const [cidade, setCidade] = useState("");
-  const [local, setLocal] = useState("");
+  const [endereco, setEndereco] = useState<EnderecoType | null>(null);
   const [descricao, setDescricao] = useState("");
   const [imagemUrl, setImagemUrl] = useState("");
   const [tags, setTags] = useState("");
@@ -54,8 +54,7 @@ export default function EditarEvento() {
     try {
       const evento = await api<EventoApi>(`/eventos/${eventoId}`);
       setTitulo(evento.titulo);
-      setCidade(evento.cidade);
-      setLocal(evento.nomeLocal ?? "");
+      setEndereco(evento.endereco ?? null);
       setDescricao(evento.descricao ?? "");
       setImagemUrl(evento.imagemUrl ?? "");
       setTags((evento.tags ?? []).join(", "));
@@ -89,7 +88,7 @@ export default function EditarEvento() {
     const terminaEm = temFim ? lerDataHora(dataFim, horaFim) : null;
 
     if (!titulo.trim()) return setErro("O título não pode ficar vazio.");
-    if (!cidade.trim()) return setErro("A cidade não pode ficar vazia.");
+    if (!endereco) return setErro("Escolha o local do evento.");
     if (!comecaEm) return setErro("Informe uma data e hora de início válidas (DD/MM/AAAA e HH:MM).");
     if (temFim && !terminaEm) return setErro("O término precisa de data e hora válidas, ou deixe os dois em branco.");
     if (terminaEm && terminaEm < comecaEm) return setErro("O término não pode ser antes do início.");
@@ -103,10 +102,9 @@ export default function EditarEvento() {
         method: "PUT",
         body: {
           titulo: titulo.trim(),
-          cidade: cidade.trim(),
+          enderecoId: endereco.id,
           comecaEm: comecaEm.toISOString(),
           terminaEm: terminaEm ? terminaEm.toISOString() : null,
-          nomeLocal: local.trim() || null,
           descricao: descricao.trim() || null,
           imagemUrl: imagemUrl.trim() || null,
           categoriaId,
@@ -155,8 +153,7 @@ export default function EditarEvento() {
           <>
             <Secao titulo="O EVENTO" />
             <Campo rotulo="Título *" valor={titulo} onChange={setTitulo} />
-            <Campo rotulo="Cidade *" valor={cidade} onChange={setCidade} />
-            <Campo rotulo="Local" valor={local} onChange={setLocal} />
+            <SeletorEndereco valor={endereco} onChange={setEndereco} />
             <Campo rotulo="Descrição" valor={descricao} onChange={setDescricao} multilinha />
             <Campo rotulo="Imagem (link)" valor={imagemUrl} onChange={setImagemUrl} teclado="url" placeholder="https://..." />
             <SeletorCategoria valor={categoriaId} onChange={setCategoriaId} />
