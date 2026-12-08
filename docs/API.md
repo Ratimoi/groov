@@ -111,7 +111,8 @@ Parâmetros opcionais: `?page=1&limit=20` (`limit` máximo 100; inválidos dão 
     {
       "id": "clx...", "titulo": "Neon Dreams", "descricao": null, "imagemUrl": "https://...",
       "comecaEm": "2026-12-01T22:00:00.000Z", "terminaEm": null, "destaque": false,
-      "nomeLocal": "Sector 7G", "cidade": "Recife",
+      "enderecoId": "clx...",
+      "endereco": { "id": "clx...", "nome": "Sector 7G", "cidade": "Recife", "latitude": -8.05, "longitude": -34.88 },
       "categoriaId": "clx...", "criadoPorId": "clx...",
       "criadoEm": "...", "atualizadoEm": "...",
       "categoria": { "id": "clx...", "nome": "Techno" },
@@ -138,7 +139,7 @@ Um evento, no mesmo formato. `404` com `{"message": "Event not found"}` se não 
 
 Qualquer pessoa logada cria um evento e vira o `DONO` dele. Editar exige ser `DONO` ou `PRODUTOR` do evento; apagar, só o `DONO`. Quem não tem função no evento recebe `403`.
 
-- Obrigatórios no `POST`: `titulo`, `cidade`, `comecaEm`. Opcionais: `terminaEm`, `descricao`, `nomeLocal`, `imagemUrl` (só `http`/`https`), `categoriaId`.
+- Obrigatórios no `POST`: `titulo`, `comecaEm`, `enderecoId` (um local de `GET /enderecos`, ou um novo criado em `POST /enderecos`). Opcionais: `terminaEm`, `descricao`, `imagemUrl` (só `http`/`https`), `categoriaId`, `tags`.
 - `terminaEm` não pode ser antes de `comecaEm`.
 - No `PUT`, envie só o que mudou; `null` limpa um campo opcional.
 - `DELETE` devolve `204`. Evento que já tem lotes ou pedidos dá `409`.
@@ -342,7 +343,7 @@ export type Usuario = {
 
 export type Evento = {
   id: string; titulo: string; descricao: string | null; imagemUrl: string | null;
-  comecaEm: string; terminaEm: string | null; nomeLocal: string | null; cidade: string;
+  comecaEm: string; terminaEm: string | null; enderecoId: string; endereco: { id: string; nome: string; cidade: string; latitude: number; longitude: number };
   categoriaId: string | null; criadoPorId: string | null; criadoEm: string; atualizadoEm: string;
 };
 
@@ -394,8 +395,10 @@ Não há administrador geral: cada evento tem a sua equipe. Quem cria o evento v
 
 | Rota | O que faz |
 |---|---|
+| `GET /enderecos` | público. Lista os locais cadastrados (até 100, por cidade e nome). `?q=` filtra por parte do nome, da cidade ou do bairro |
+| `POST /enderecos` | logado. Cadastra um local: `nome`, `cidade`, `latitude` (-90 a 90) e `longitude` (-180 a 180) são obrigatórios; `logradouro`, `numero`, `complemento`, `bairro`, `estado` e `cep` são opcionais. Devolve `201` com o local, cujo `id` vai em `enderecoId` ao criar o evento |
 | `GET /categorias` | público. Lista as categorias `[{ id, nome }]`, para escolher ao criar ou editar um evento (`categoriaId`) |
-| `GET /eventos/meus` | eventos em que você tem função: `[{ funcao, evento: { id, titulo, imagemUrl, comecaEm, terminaEm, cidade } }]` |
+| `GET /eventos/meus` | eventos em que você tem função: `[{ funcao, evento: { id, titulo, imagemUrl, comecaEm, terminaEm, endereco: { nome, cidade } } }]` |
 | `GET /eventos/:eventoId/equipe` | só `DONO`. Lista `[{ usuarioId, funcao, usuario: { id, nome, username, avatarUrl } }]` |
 | `POST /eventos/:eventoId/equipe` | só `DONO`. Corpo `{ "username": "bia", "funcao": "PRODUTOR" | "PORTEIRO" }` (aceita `@`). Se a pessoa já é da equipe, troca a função. Devolve a equipe. `409` para tentar mudar o dono |
 | `DELETE /eventos/:eventoId/equipe/:usuarioId` | só `DONO` → `204`. `409` se for o dono, `404` se a pessoa não está na equipe |

@@ -15,7 +15,7 @@ export type EventoDaEquipeApi = {
     imagemUrl: string | null;
     comecaEm: string;
     terminaEm: string | null;
-    cidade: string;
+    endereco: { nome: string; cidade: string };
   };
 };
 

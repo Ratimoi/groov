@@ -115,7 +115,7 @@ node -e "console.log(require('crypto').randomBytes(48).toString('base64url'))"
 UPDATE "Usuario" SET "podeResetarSeed" = true WHERE email = 'seu@email.com';
 ```
 
-Campos de um evento: `titulo`, `cidade` e `comecaEm` (data ISO 8601, ex.: `2026-12-31T22:00:00Z`) são obrigatórios; `terminaEm`, `descricao`, `nomeLocal`, `imagemUrl` (http ou https) e `categoriaId` são opcionais. `terminaEm` não pode ser anterior a `comecaEm`.
+Campos de um evento: `titulo`, `comecaEm` (data ISO 8601, ex.: `2026-12-31T22:00:00Z`) e `enderecoId` (local de `GET /enderecos` ou criado em `POST /enderecos`) são obrigatórios; `terminaEm`, `descricao`, `imagemUrl` (http ou https) e `categoriaId` são opcionais. `terminaEm` não pode ser anterior a `comecaEm`.
 
 A listagem de eventos devolve `{ data, page, limit, total, totalPages }`, ordenada pela data de início. `page` e `limit` inválidos respondem 400.
 
