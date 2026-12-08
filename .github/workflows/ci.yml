@@ -158,4 +158,6 @@ jobs:
           token: ${{ secrets.EXPO_TOKEN }}
 
       - run: npm ci
-      - run: eas update --branch production --message "${{ github.sha }}" --non-interactive
+      # --environment production carrega as variáveis do EAS (EXPO_PUBLIC_API_URL). Sem ele o pacote sai com a
+      # URL da API vazia e o app mostra "Sem conexão com o servidor".
+      - run: eas update --branch production --environment production --message "${{ github.sha }}" --non-interactive
