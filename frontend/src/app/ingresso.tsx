@@ -9,7 +9,7 @@ import { TransferirIngresso } from "../components/TransferirIngresso";
 import { useEspacoInferior } from "../hooks/useEspacoNavBar";
 import { api } from "../utils/api";
 import { formatarCodigo, type IngressoApi } from "../utils/compras";
-import { formatarIntervalo } from "../utils/evento";
+import { cidadeDoLocal, formatarIntervalo, nomeDoLocal } from "../utils/evento";
 
 const mesmoDia = (data: string) => new Date(data).toDateString() === new Date().toDateString();
 
@@ -59,7 +59,7 @@ export default function Ingresso() {
 
   const voltar = () => (router.canGoBack() ? router.back() : router.replace("/perfil"));
   const comoChegar = () => {
-    const destino = encodeURIComponent([ingresso?.evento.nomeLocal, ingresso?.evento.cidade].filter(Boolean).join(", "));
+    const destino = encodeURIComponent([nomeDoLocal(ingresso?.evento), cidadeDoLocal(ingresso?.evento)].filter(Boolean).join(", "));
     Linking.openURL(`https://www.google.com/maps/search/?api=1&query=${destino}`);
   };
 
@@ -134,7 +134,7 @@ export default function Ingresso() {
 
               <View className="border-t border-white/10 mt-5 pt-4 gap-4">
                 <View className="flex-row gap-4">
-                  <Dado rotulo="Local" valor={ingresso.evento.nomeLocal ?? "-"} detalhe={ingresso.evento.cidade} />
+                  <Dado rotulo="Local" valor={nomeDoLocal(ingresso.evento) ?? "-"} detalhe={cidadeDoLocal(ingresso.evento) ?? undefined} />
                   <Dado rotulo="Tipo / Setor" valor={ingresso.lote.nome} />
                 </View>
                 <Dado rotulo="Titular" valor={ingresso.dono.nome} detalhe={`@${ingresso.dono.username}`} />
