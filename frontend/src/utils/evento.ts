@@ -9,6 +9,16 @@ export function menorPreco(lotes?: LoteComPreco[] | null): number | null {
   return precos.length ? Math.min(...precos) : null;
 }
 
+// O local do evento vem de `evento.endereco`; `nomeLocal`/`cidade` só existem em dados antigos.
+type ComLocal = {
+  endereco?: { nome?: string | null; cidade?: string | null } | null;
+  nomeLocal?: string | null;
+  cidade?: string | null;
+};
+
+export const nomeDoLocal = (evento?: ComLocal | null): string | null => evento?.endereco?.nome ?? evento?.nomeLocal ?? null;
+export const cidadeDoLocal = (evento?: ComLocal | null): string | null => evento?.endereco?.cidade ?? evento?.cidade ?? null;
+
 export function formatarPreco(valor: number | string | null | undefined): string {
   if (valor === null || valor === undefined || Number.isNaN(Number(valor))) return "";
   const numero = Number(valor);

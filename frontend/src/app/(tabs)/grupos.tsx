@@ -23,7 +23,7 @@ import { BarraSegmentada } from "../../components/BarraSegmentada";
 import { MenuOpcoes, type OpcaoMenu } from "../../components/MenuOpcoes";
 import { useEspacoNavBar } from "../../hooks/useEspacoNavBar";
 import { useContagem } from "../../hooks/useContagem";
-import { formatarDataHora, formatarRestante } from "../../utils/evento";
+import { formatarDataHora, formatarRestante, nomeDoLocal } from "../../utils/evento";
 import { api, ApiError } from "../../utils/api";
 import { compartilharConvite } from "../../utils/convite";
 import type { CompraGrupoApi as CompraGrupo, ParticipanteApi as Participante, PessoaApi as Pessoa } from "../../utils/compras";
@@ -189,11 +189,11 @@ function CardCompra({
 
       {aberto && (
         <View className="gap-3 pt-3 border-t border-white/10">
-          {!!evento.nomeLocal && (
+          {!!nomeDoLocal(evento) && (
             <View className="flex-row items-center gap-1.5">
               <MaterialIcons name="place" size={14} color="#d4c0d7" />
               <Text className="font-body-sm text-body-sm text-on-surface-variant" numberOfLines={1}>
-                {evento.nomeLocal}
+                {nomeDoLocal(evento)}
               </Text>
             </View>
           )}

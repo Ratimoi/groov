@@ -6,7 +6,7 @@ import { useEspacoNavBar } from "../../hooks/useEspacoNavBar";
 import { CardEventoBusca } from "../../components/CardEventoBusca";
 import type { EventoType } from "../../utils/index";
 import { api } from "../../utils/api";
-import { menorPreco } from "../../utils/evento";
+import { cidadeDoLocal, menorPreco, nomeDoLocal } from "../../utils/evento";
 
 const TODOS = "Todos";
 const GRATUITOS = "Gratuitos";
@@ -65,7 +65,7 @@ export default function Busca() {
       if (filtro !== TODOS && filtro !== GRATUITOS && evento.categoria?.nome !== filtro) return false;
       if (!termo) return true;
       const alvo = normalizar(
-        [evento.titulo, evento.categoria?.nome, evento.nomeLocal, evento.cidade, ...(evento.tags ?? [])].filter(Boolean).join(" "),
+        [evento.titulo, evento.categoria?.nome, nomeDoLocal(evento), cidadeDoLocal(evento), evento.endereco?.bairro, ...(evento.tags ?? [])].filter(Boolean).join(" "),
       );
       return alvo.includes(termo);
     });

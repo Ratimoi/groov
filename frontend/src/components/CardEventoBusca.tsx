@@ -2,14 +2,14 @@ import { Image, Text, TouchableOpacity, View } from "react-native";
 import { MaterialIcons } from "@expo/vector-icons";
 import { router } from "expo-router";
 import type { EventoType } from "../utils/index";
-import { formatarDataCurta, formatarPreco, menorPreco } from "../utils/evento";
+import { cidadeDoLocal, formatarDataCurta, formatarPreco, menorPreco, nomeDoLocal } from "../utils/evento";
 
 // Card horizontal da busca: imagem à esquerda, categoria, título e "Sex, 27 Out • 19h • Local";
 // preço (ou "Gratuito") e seta à direita.
 export function CardEventoBusca({ data }: { data: EventoType }) {
   const preco = menorPreco(data.lotes);
   const gratuito = preco === 0;
-  const local = data.nomeLocal ?? data.cidade;
+  const local = nomeDoLocal(data) ?? cidadeDoLocal(data);
   const meta = [formatarDataCurta(data.comecaEm), local].filter(Boolean).join(" • ");
 
   return (
