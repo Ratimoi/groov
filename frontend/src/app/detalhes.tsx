@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { ActivityIndicator, Image, Linking, ScrollView, Share, Text, TouchableOpacity, View } from "react-native";
+import { ActivityIndicator, Image, ScrollView, Share, Text, TouchableOpacity, View } from "react-native";
 import { MaterialIcons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
 import { useRouter, useLocalSearchParams } from "expo-router";
@@ -10,6 +10,7 @@ import { useContagem } from "../hooks/useContagem";
 import { AvaliacoesEvento } from "../components/AvaliacoesEvento";
 import { CabecalhoGroov } from "../components/CabecalhoGroov";
 import { formatarIntervalo } from "../utils/evento";
+import { ruaEndereco } from "../utils/mapa";
 
 const apiUrl = process.env.EXPO_PUBLIC_API_URL;
 const MAX_ATRACOES_VISIVEIS = 3;
@@ -57,16 +58,23 @@ export default function DetalhesEvento() {
 
   const voltar = () => (router.canGoBack() ? router.back() : router.replace("/"));
 
+  // O local vem do endereço do evento; nomeLocal/cidade só para eventos antigos sem endereço.
+  const endereco = evento?.endereco ?? null;
+  const nomeDoLocal = endereco?.nome ?? evento?.nomeLocal ?? null;
+  const linhaEndereco = endereco
+    ? [ruaEndereco(endereco), endereco.estado].filter(Boolean).join(" - ")
+    : (evento?.cidade ?? "");
+
   const compartilhar = () => {
     if (!evento) return;
     Share.share({
-      message: `${evento.titulo} - ${formatarIntervalo(evento.comecaEm, evento.terminaEm)} - ${evento.nomeLocal ?? ""}`,
+      message: [evento.titulo, formatarIntervalo(evento.comecaEm, evento.terminaEm), nomeDoLocal].filter(Boolean).join(" - "),
     });
   };
 
+  // Abre o mapa do app com a rota da posição atual até o evento.
   const comoChegar = () => {
-    const destino = encodeURIComponent([evento?.nomeLocal, evento?.cidade].filter(Boolean).join(", "));
-    Linking.openURL(`https://www.google.com/maps/search/?api=1&query=${destino}`);
+    if (evento) router.push({ pathname: "/mapa", params: { eventoId: evento.id } });
   };
 
   const organizador = evento?.criadoPor;
@@ -236,11 +244,24 @@ export default function DetalhesEvento() {
           <Text className="font-headline-md text-headline-md text-white">Localização</Text>
           <View className="bg-surface-container-high border border-primary-container/30 rounded-xl flex-row items-center py-4 px-4">
             <View className="flex-col flex-1 gap-1">
-              <Text className="font-body-lg text-body-lg font-bold text-white">{evento.nomeLocal}</Text>
-              <Text className="font-body-sm text-body-sm text-on-surface-variant">{evento.cidade}</Text>
-              <TouchableOpacity onPress={comoChegar} className="self-start">
-                <Text className="text-primary-container font-body-sm text-body-sm underline mt-1">Como Chegar</Text>
-              </TouchableOpacity>
+              <Text className="font-body-lg text-body-lg font-bold text-white">{nomeDoLocal ?? "Local a definir"}</Text>
+              {!!linhaEndereco && (
+                <Text className="font-body-sm text-body-sm text-on-surface-variant">{linhaEndereco}</Text>
+              )}
+              {!!endereco?.complemento && (
+                <Text className="font-body-sm text-body-sm text-on-surface-variant">{endereco.complemento}</Text>
+              )}
+              {!!endereco && (
+                <TouchableOpacity
+                  onPress={comoChegar}
+                  accessibilityRole="button"
+                  accessibilityLabel="Como chegar: abrir a rota no mapa"
+                  className="mt-1 flex-row items-center gap-1 self-start"
+                >
+                  <MaterialIcons name="directions" size={18} color="#bc13fe" />
+                  <Text className="text-primary-container font-body-sm text-body-sm underline">Como Chegar</Text>
+                </TouchableOpacity>
+              )}
             </View>
           </View>
         </View>
