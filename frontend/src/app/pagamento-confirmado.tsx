@@ -6,7 +6,7 @@ import { useUser } from "@/contexts/UserContext";
 import { CabecalhoGroov } from "../components/CabecalhoGroov";
 import { BarraSegmentada } from "../components/BarraSegmentada";
 import { useEspacoInferior } from "../hooks/useEspacoNavBar";
-import { formatarDataHora } from "../utils/evento";
+import { formatarDataHora, nomeDoLocal } from "../utils/evento";
 import { arredondar, formatarReais, precoNoGrupo, TAXA_SERVICO } from "../utils/lote";
 
 function Linha({ rotulo, valor, destaque }: { rotulo: string; valor: string; destaque?: boolean }) {
@@ -117,7 +117,7 @@ export default function PagamentoConfirmado() {
                 </Text>
                 <Text className="font-body-sm text-body-sm text-on-surface-variant" numberOfLines={1}>
                   {formatarDataHora(evento.comecaEm)}
-                  {evento.nomeLocal ? ` • ${evento.nomeLocal}` : ""}
+                  {nomeDoLocal(evento) ? ` • ${nomeDoLocal(evento)}` : ""}
                 </Text>
               </View>
             </View>
