@@ -5,9 +5,11 @@ import { useUser } from "@/contexts/UserContext";
 import { CabecalhoGroov } from "../components/CabecalhoGroov";
 import { CampoTexto as Campo } from "../components/CampoTexto";
 import { SeletorCategoria } from "../components/SeletorCategoria";
+import { SeletorEndereco } from "../components/SeletorEndereco";
 import { useEspacoInferior } from "../hooks/useEspacoNavBar";
 import { api, ApiError } from "../utils/api";
 import { lerDataHora, lerPreco, mascararData, mascararHora } from "../utils/dataHora";
+import type { EnderecoType } from "../utils/EnderecoType";
 
 const Secao = ({ titulo }: { titulo: string }) => (
   <Text className="font-label-caps text-label-caps text-on-surface-variant mt-2">{titulo}</Text>
@@ -20,8 +22,7 @@ export default function CriarEvento() {
   const espacoInferior = useEspacoInferior();
   const { token } = useUser();
   const [titulo, setTitulo] = useState("");
-  const [cidade, setCidade] = useState("");
-  const [local, setLocal] = useState("");
+  const [endereco, setEndereco] = useState<EnderecoType | null>(null);
   const [descricao, setDescricao] = useState("");
   const [imagemUrl, setImagemUrl] = useState("");
   const [tags, setTags] = useState("");
@@ -46,7 +47,7 @@ export default function CriarEvento() {
     const qtd = Number(quantidade);
 
     if (!titulo.trim()) return setErro("Dê um título ao evento.");
-    if (!cidade.trim()) return setErro("Informe a cidade.");
+    if (!endereco) return setErro("Escolha o local do evento ou cadastre um novo.");
     if (!comecaEm) return setErro("Informe uma data e hora de início válidas (DD/MM/AAAA e HH:MM).");
     if (temFim && !terminaEm) return setErro("O término precisa de data e hora válidas, ou deixe os dois em branco.");
     if (terminaEm && terminaEm < comecaEm) return setErro("O término não pode ser antes do início.");
@@ -69,10 +70,9 @@ export default function CriarEvento() {
         method: "POST",
         body: {
           titulo: titulo.trim(),
-          cidade: cidade.trim(),
+          enderecoId: endereco.id,
           comecaEm: comecaEm.toISOString(),
           ...(terminaEm ? { terminaEm: terminaEm.toISOString() } : {}),
-          ...(local.trim() ? { nomeLocal: local.trim() } : {}),
           ...(descricao.trim() ? { descricao: descricao.trim() } : {}),
           ...(imagemUrl.trim() ? { imagemUrl: imagemUrl.trim() } : {}),
           ...(listaTags.length ? { tags: listaTags } : {}),
@@ -117,8 +117,7 @@ export default function CriarEvento() {
 
         <Secao titulo="O EVENTO" />
         <Campo rotulo="Título *" valor={titulo} onChange={setTitulo} placeholder="Ex.: Noite Neon" />
-        <Campo rotulo="Cidade *" valor={cidade} onChange={setCidade} placeholder="Ex.: Porto Alegre" />
-        <Campo rotulo="Local" valor={local} onChange={setLocal} placeholder="Ex.: Arena Pulse" />
+        <SeletorEndereco valor={endereco} onChange={setEndereco} />
         <Campo rotulo="Descrição" valor={descricao} onChange={setDescricao} multilinha placeholder="Conte o que vai rolar" />
         <Campo rotulo="Imagem (link)" valor={imagemUrl} onChange={setImagemUrl} teclado="url" placeholder="https://..." />
         <SeletorCategoria valor={categoriaId} onChange={setCategoriaId} />
