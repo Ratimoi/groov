@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ActivityIndicator, Keyboard, ScrollView, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { WebView, type WebViewMessageEvent } from "react-native-webview";
 import { MaterialIcons } from "@expo/vector-icons";
-import { router } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { EventoType } from "../utils";
 import type { EnderecoType } from "../utils/EnderecoType";
@@ -41,6 +41,18 @@ function textoPreco(eventos: EventoType[]): { rotulo: string; gratuito: boolean 
   return { rotulo: formatarPreco(preco), gratuito: false };
 }
 
+// Qual local abrir e qual evento mostrar no card quando o mapa vem do "Como chegar" de um evento.
+function escolherDestino(lista: EventoType[], eventoId: string): { enderecoId: string; indice: number } | null {
+  const alvo = lista.find((evento) => evento.id === eventoId);
+  const endereco = alvo?.endereco;
+  if (!alvo || !endereco) return null;
+  // Mesma ordem do card (por data), para o índice apontar para o evento certo.
+  const doMesmoLocal = lista
+    .filter((evento) => evento.endereco?.id === endereco.id)
+    .sort((a, b) => new Date(a.comecaEm).getTime() - new Date(b.comecaEm).getTime());
+  return { enderecoId: endereco.id, indice: Math.max(0, doMesmoLocal.findIndex((evento) => evento.id === alvo.id)) };
+}
+
 export default function TelaMapa() {
   const insets = useSafeAreaInsets();
   const espacoInferior = useEspacoInferior();
@@ -48,6 +60,13 @@ export default function TelaMapa() {
   // vira `never` no TypeScript (o JSX recusaria todas as props).
   const webRef = useRef<WebView<object>>(null);
   const jaCentralizouRef = useRef(false);
+
+  // Vindo do "Como chegar" da tela de detalhes: abre com esse evento escolhido e traça a rota até ele.
+  const { eventoId } = useLocalSearchParams<{ eventoId?: string }>();
+  const centralizarDestinoRef = useRef(false);
+  const calculandoAutoRef = useRef(false);
+  // Muda quando a pessoa fecha o card ou toca em outro pin: a rota automática que chegar depois é descartada.
+  const geracaoRotaRef = useRef(0);
 
   const [mapaPronto, setMapaPronto] = useState(false);
   const [erroMapa, setErroMapa] = useState(false);
@@ -67,6 +86,7 @@ export default function TelaMapa() {
   const [indice, setIndice] = useState(0);
   const [rota, setRota] = useState<Rota | null>(null);
   const [calculandoRota, setCalculandoRota] = useState(false);
+  const [rotaAutomatica, setRotaAutomatica] = useState(false);
   const [alturaCard, setAlturaCard] = useState(0);
 
   // O HTML é montado uma vez só; trocar a string recarregaria o mapa inteiro.
@@ -80,8 +100,28 @@ export default function TelaMapa() {
   useEffect(() => {
     let cancelado = false;
     api<{ data: EventoType[] }>("/eventos?limit=100")
-      .then((resposta) => {
-        if (!cancelado) setEventos(resposta.data ?? []);
+      .then(async (resposta) => {
+        let lista = resposta.data ?? [];
+        // O evento do "Como chegar" pode não estar entre os 100 da lista: busca só ele.
+        if (eventoId && !lista.some((evento) => evento.id === eventoId)) {
+          try {
+            lista = [...lista, await api<EventoType>(`/eventos/${eventoId}`)];
+          } catch (error) {
+            console.error("Erro ao buscar o evento do mapa:", error);
+          }
+        }
+        if (cancelado) return;
+        setEventos(lista);
+        if (!eventoId) return;
+        const destino = escolherDestino(lista, eventoId);
+        if (!destino) {
+          setAviso("Não foi possível mostrar esse evento no mapa.");
+          return;
+        }
+        setLocalId(destino.enderecoId);
+        setIndice(destino.indice);
+        setRotaAutomatica(true);
+        centralizarDestinoRef.current = true;
       })
       .catch((error) => {
         console.error("Erro ao buscar eventos:", error);
@@ -93,7 +133,7 @@ export default function TelaMapa() {
     return () => {
       cancelado = true;
     };
-  }, [tentativa]);
+  }, [tentativa, eventoId]);
 
   const tentarEventosDeNovo = () => {
     setCarregando(true);
@@ -164,11 +204,12 @@ export default function TelaMapa() {
   useEffect(() => {
     if (!mapaPronto || !posicao) return;
     executar(`groov.setUsuario(${posicao.lat}, ${posicao.lng})`);
-    if (!jaCentralizouRef.current) {
+    // Com destino, o mapa fica no evento (e depois enquadra a rota) em vez de pular para a pessoa.
+    if (!jaCentralizouRef.current && !eventoId) {
       jaCentralizouRef.current = true;
       executar(`groov.centralizar(${posicao.lat}, ${posicao.lng}, 14)`);
     }
-  }, [mapaPronto, posicao, executar]);
+  }, [mapaPronto, posicao, eventoId, executar]);
 
   useEffect(() => {
     if (mapaPronto) executar(`groov.setRota(${JSON.stringify(rota?.pontos ?? [])}, ${folgaInferior})`);
@@ -176,7 +217,38 @@ export default function TelaMapa() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mapaPronto, rota, executar]);
 
+  // Com o mapa pronto, vai até o local do evento pedido.
+  useEffect(() => {
+    if (!mapaPronto || !localSelecionado || !centralizarDestinoRef.current) return;
+    centralizarDestinoRef.current = false;
+    executar(`groov.centralizar(${localSelecionado.endereco.latitude}, ${localSelecionado.endereco.longitude}, 15)`);
+  }, [mapaPronto, localSelecionado, executar]);
+
+  // Traça a rota até o evento pedido assim que a posição da pessoa chegar.
+  useEffect(() => {
+    if (!rotaAutomatica || !posicao || !localSelecionado || calculandoAutoRef.current) return;
+    calculandoAutoRef.current = true;
+    const geracao = geracaoRotaRef.current;
+    const destino = { lat: localSelecionado.endereco.latitude, lng: localSelecionado.endereco.longitude };
+    calcularRota(posicao, destino)
+      .then((encontrada) => {
+        if (geracao !== geracaoRotaRef.current) return;
+        if (encontrada) setRota(encontrada);
+        else setAviso("Nenhuma rota por terra até esse local.");
+      })
+      .catch((error) => {
+        console.error("Erro ao calcular rota:", error);
+        if (geracao === geracaoRotaRef.current) setAviso("Não foi possível calcular a rota.");
+      })
+      .finally(() => {
+        calculandoAutoRef.current = false;
+        setRotaAutomatica(false);
+      });
+  }, [rotaAutomatica, posicao, localSelecionado]);
+
   const fecharCard = () => {
+    geracaoRotaRef.current += 1;
+    setRotaAutomatica(false);
     setLocalId(null);
     setRota(null);
   };
@@ -197,6 +269,8 @@ export default function TelaMapa() {
       fecharCard();
     } else if (mensagem.tipo === "pin") {
       Keyboard.dismiss();
+      geracaoRotaRef.current += 1;
+      setRotaAutomatica(false);
       setLocalId(mensagem.id);
       setIndice(0);
       setRota(null);
@@ -308,7 +382,18 @@ export default function TelaMapa() {
 
       {/* Busca e filtros flutuando sobre o mapa */}
       <View pointerEvents="box-none" className="absolute inset-x-0 top-0 gap-base" style={{ paddingTop: insets.top + 12 }}>
-        <View className="mx-margin-mobile h-12 flex-row items-center rounded-xl border border-white/15 bg-black/85">
+        <View className="mx-margin-mobile flex-row items-center gap-base">
+          {router.canGoBack() && (
+            <TouchableOpacity
+              onPress={() => router.back()}
+              accessibilityLabel="Voltar"
+              activeOpacity={0.8}
+              className="h-12 w-12 items-center justify-center rounded-xl border border-white/15 bg-black/85"
+            >
+              <MaterialIcons name="arrow-back" size={22} color="#ffffff" />
+            </TouchableOpacity>
+          )}
+        <View className="h-12 flex-1 flex-row items-center rounded-xl border border-white/15 bg-black/85">
           <MaterialIcons name="search" size={20} color="#d4c0d7" style={{ paddingLeft: 14, paddingRight: 8 }} />
           <TextInput
             value={busca}
@@ -326,6 +411,7 @@ export default function TelaMapa() {
               <MaterialIcons name="close" size={18} color="#d4c0d7" />
             </TouchableOpacity>
           ) : null}
+        </View>
         </View>
 
         <ScrollView
@@ -444,14 +530,14 @@ export default function TelaMapa() {
             </Text>
             <TouchableOpacity
               onPress={tracarRota}
-              disabled={calculandoRota}
+              disabled={calculandoRota || (rotaAutomatica && !!posicao)}
               accessibilityLabel={rota ? "Esconder rota" : "Traçar rota"}
               activeOpacity={0.8}
               className={`h-10 w-10 items-center justify-center rounded-lg border ${
                 rota ? "border-secondary-container bg-secondary-container/15" : "border-white/15"
               }`}
             >
-              {calculandoRota ? (
+              {calculandoRota || (rotaAutomatica && !!posicao) ? (
                 <ActivityIndicator size="small" color="#00eefa" />
               ) : (
                 <MaterialIcons name="directions" size={22} color="#00eefa" />
