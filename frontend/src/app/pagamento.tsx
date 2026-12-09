@@ -1,72 +1,20 @@
 import { useState } from "react";
-import { ActivityIndicator, Alert, Pressable, ScrollView, Text, TouchableOpacity, View } from "react-native";
-import { FontAwesome6, MaterialIcons } from "@expo/vector-icons";
+import { ActivityIndicator, Alert, ScrollView, Text, TouchableOpacity, View } from "react-native";
+import { MaterialIcons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useCarrinho } from "@/contexts/CarrinhoContext";
 import { useUser } from "@/contexts/UserContext";
+import { SeletorPagamento, rotuloDoMetodo, type MetodoId } from "../components/SeletorPagamento";
 import { useEspacoInferior } from "../hooks/useEspacoNavBar";
 import { useLotesEvento } from "../hooks/useLotesEvento";
 import { api, ApiError } from "../utils/api";
 import type { CompraGrupoApi, PedidoApi } from "../utils/compras";
 import { aceitaGrupo, calcularPedido, formatarDesconto, formatarReais } from "../utils/lote";
 
-const METODOS = [
-  { id: "PIX", rotulo: "Pix", detalhe: "Aprovação imediata", icone: "pix" },
-  { id: "CREDITO", rotulo: "Cartão de Crédito", detalhe: "Em até 10x sem juros", icone: "credit-card" },
-  { id: "GPAY", rotulo: "Google Pay", detalhe: "Pague com o Google", icone: "google-pay" },
-] as const;
-
-type MetodoId = (typeof METODOS)[number]["id"];
-
 // Altura do rodapé com o botão "Finalizar Compra", para o fim da lista não ficar atrás dele.
 const ALTURA_RODAPE = 96;
-
-function OpcaoPagamento({
-  metodo,
-  ativo,
-  onPress,
-}: {
-  metodo: (typeof METODOS)[number];
-  ativo: boolean;
-  onPress: () => void;
-}) {
-  return (
-    <Pressable
-      onPress={onPress}
-      accessibilityRole="radio"
-      accessibilityState={{ checked: ativo }}
-      accessibilityLabel={metodo.rotulo}
-      className={`flex-row items-center justify-between p-4 rounded-xl ${
-        ativo ? "bg-[#0d0c0c] border-2 border-primary-container/40" : "bg-surface-container border-2 border-transparent"
-      }`}
-      style={ativo ? { shadowColor: "#000", shadowOpacity: 0.25, shadowRadius: 2, shadowOffset: { width: 0, height: 4 }, elevation: 3 } : undefined}
-    >
-      <View className="flex-row items-center gap-[14px] flex-1">
-        <View className="h-10 w-10 items-center justify-center bg-primary-container/10 rounded-lg">
-          {/* O MaterialIcons não tem Google Pay; o FontAwesome6 tem a logo no estilo "brand". */}
-          {metodo.icone === "google-pay" ? (
-            <FontAwesome6 name="google-pay" brand size={20} color="#ebb2ff" />
-          ) : (
-            <MaterialIcons name={metodo.icone} size={20} color="#ebb2ff" />
-          )}
-        </View>
-        <View className="flex-1 gap-1">
-          <Text className="font-headline-md text-[16px] text-white">{metodo.rotulo}</Text>
-          <Text className="font-body-md text-[13px] text-on-surface-variant">{metodo.detalhe}</Text>
-        </View>
-      </View>
-      <View
-        className={`h-[22px] w-[22px] rounded-full border-2 items-center justify-center ${
-          ativo ? "bg-primary-container border-primary-container" : "border-white/[0.12]"
-        }`}
-      >
-        {ativo && <MaterialIcons name="check" size={14} color="#ffffff" />}
-      </View>
-    </Pressable>
-  );
-}
 
 // Segunda etapa da compra: revisa o pedido, escolhe como pagar e conclui. O pagamento é simulado:
 // nenhum dado de cartão é pedido nem cobrado, e a API só registra o pedido como pago.
@@ -119,7 +67,7 @@ export default function Pagamento() {
         escolherGrupo(lote.id, null);
       }
 
-      definirResultado({ pedidos, compraGrupo, nomeGrupo, metodo: METODOS.find((item) => item.id === metodo)?.rotulo });
+      definirResultado({ pedidos, compraGrupo, nomeGrupo, metodo: rotuloDoMetodo(metodo) });
       router.replace("/pagamento-confirmado");
     } catch (error) {
       const motivo = error instanceof ApiError ? error.message : "Tente de novo.";
@@ -211,18 +159,7 @@ export default function Pagamento() {
               </View>
             </View>
 
-            <View className="gap-[6px]">
-              <Text className="font-headline-md text-[18px] text-white">Selecione o método de pagamento</Text>
-              <Text className="font-body-md text-[14px] text-on-surface-variant">
-                Todas as transações são seguras e criptografadas.
-              </Text>
-            </View>
-
-            <View className="gap-6" accessibilityRole="radiogroup">
-              {METODOS.map((item) => (
-                <OpcaoPagamento key={item.id} metodo={item} ativo={item.id === metodo} onPress={() => setMetodo(item.id)} />
-              ))}
-            </View>
+            <SeletorPagamento metodo={metodo} onChange={setMetodo} />
           </>
         )}
       </ScrollView>

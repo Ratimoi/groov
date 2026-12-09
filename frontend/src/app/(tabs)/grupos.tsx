@@ -16,7 +16,6 @@ import {
 import { MaterialIcons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
 import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
-import { useCarrinho } from "@/contexts/CarrinhoContext";
 import { useUser } from "@/contexts/UserContext";
 import { CabecalhoGroov } from "../../components/CabecalhoGroov";
 import { BarraSegmentada } from "../../components/BarraSegmentada";
@@ -93,14 +92,12 @@ function CardCompra({
   meuId,
   nomeGrupo,
   onPagar,
-  pagando,
   onVerIngresso,
 }: {
   compra: CompraGrupo;
   meuId: string;
   nomeGrupo?: string;
   onPagar: (compra: CompraGrupo) => void;
-  pagando: boolean;
   onVerIngresso: () => void;
 }) {
   const [aberto, setAberto] = useState(false);
@@ -219,12 +216,10 @@ function CardCompra({
           {possoPagar && (
             <TouchableOpacity
               activeOpacity={0.8}
-              disabled={pagando}
               onPress={() => onPagar(compra)}
               className="rounded-xl bg-primary-container py-3 items-center"
-              style={{ opacity: pagando ? 0.6 : 1 }}
             >
-              {pagando ? <ActivityIndicator color="#ffffff" /> : <Text className="font-label-caps text-label-caps text-white uppercase">Pagar minha cota</Text>}
+              <Text className="font-label-caps text-label-caps text-white uppercase">Pagar minha cota</Text>
             </TouchableOpacity>
           )}
           {confirmada && (
@@ -319,8 +314,6 @@ export default function Grupos() {
   // A aba vive na rota para dar para abrir direto em /grupos?aba=pedidos.
   const aba: Aba = ehAba(params.aba) ? params.aba : "grupos";
   const { user, token } = useUser();
-  const { definirResultado } = useCarrinho();
-  const [pagandoId, setPagandoId] = useState<string | null>(null);
   const espacoNavBar = useEspacoNavBar();
   const [grupos, setGrupos] = useState<Grupo[]>([]);
   const [compras, setCompras] = useState<CompraGrupo[]>([]);
@@ -357,20 +350,8 @@ export default function Grupos() {
     }, [carregar]),
   );
 
-  const pagarCota = async (compra: CompraGrupo) => {
-    setPagandoId(compra.id);
-    try {
-      const atualizada = await api<CompraGrupo>(`/grupos/compras/${compra.id}/pagar`, { method: "POST", token });
-      definirResultado({ pedidos: [], compraGrupo: atualizada, nomeGrupo: grupos.find((grupo) => grupo.id === compra.grupoId)?.nome });
-      await carregar();
-      router.push("/pagamento-confirmado");
-    } catch (error) {
-      Alert.alert("Não foi possível pagar", error instanceof ApiError ? error.message : "Tente de novo.");
-      await carregar();
-    } finally {
-      setPagandoId(null);
-    }
-  };
+  const pagarCota = (compra: CompraGrupo) =>
+    router.push({ pathname: "/pagar-cota", params: { compraId: compra.id, nomeGrupo: nomeDoGrupo(compra.grupoId) ?? "" } });
 
   const convidar = async (grupo: Grupo) => {
     try {
@@ -572,7 +553,6 @@ export default function Grupos() {
                 meuId={user?.id ?? ""}
                 nomeGrupo={nomeDoGrupo(compra.grupoId)}
                 onPagar={pagarCota}
-                pagando={pagandoId === compra.id}
                 onVerIngresso={() => router.navigate("/perfil")}
               />
             ))}
